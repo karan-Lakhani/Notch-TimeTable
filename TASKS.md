@@ -32,8 +32,8 @@ Done when: the user can create a colour-coded task with a deadline and it persis
 | 1.4 | Pure query/progress functions the Phase 1 screens need + tests | data | done |
 | 1.5 | Wire container, calendar, undo and ⌘Z into `App/` | lead | done (undo uses the window's manager) |
 | 1.6 | Categories add/edit/delete | planner | review (builds, tests pass; not seen on screen) |
-| 1.7 | Tasks add/edit/delete/complete (in Today) | planner | doing |
-| 1.8 | Projects add/edit/delete, milestones, linked tasks | planner | todo |
+| 1.7 | Tasks add/edit/delete/complete (in Today) | planner | review (builds, tests pass; not seen on screen) |
+| 1.8 | Projects add/edit/delete, milestones, linked tasks | planner | doing |
 | 1.9 | Goals add/edit/delete, numeric progress | planner | todo |
 | 1.10 | QA: build, test, launch, persistence across relaunch | review + lead | blocked on 1.6-1.9 |
 | 1.11 | `/swiftui-pro` review and fixes | lead | blocked on 1.10 and the owner installing the skill |
@@ -43,6 +43,7 @@ Done when: the user can create a colour-coded task with a deadline and it persis
 - Quit with the Planner open, relaunch: check the window is not restored.
 - XcodeBuildMCP is used through its CLI (`npx -y xcodebuildmcp@2.7.0`, telemetry off); no MCP server is registered.
 - A real Cmd-Z keypress in the app is unverified (the responder-chain `undo:` path was probed and works).
+- Drag-to-reorder in Today (CLAUDE.md §1) is not built: TaskItem has no order field. Needs a phase.
 - Cmd-Z covers deletes only, not edits. Routine delete with undo is left for Phase 3.
 - Overdue = past deadline, or no deadline and scheduled before today (to confirm).
 - Project progress counts each task and each milestone as one unit (to confirm).

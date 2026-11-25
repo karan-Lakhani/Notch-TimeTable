@@ -39,7 +39,7 @@ enum PlannerSection: CaseIterable, Identifiable {
 
     var emptyMessage: String {
         switch self {
-        case .today: "Nothing scheduled for today."
+        case .today: "No tasks yet."
         case .week: "No blocks this week."
         case .routines: "No routines yet."
         case .projects: "No projects yet."

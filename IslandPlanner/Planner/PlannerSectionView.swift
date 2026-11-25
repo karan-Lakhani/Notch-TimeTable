@@ -12,9 +12,11 @@ struct PlannerSectionView: View {
     @ViewBuilder
     private var content: some View {
         switch section {
+        case .today:
+            TodayView()
         case .categories:
             CategoriesView()
-        case .today, .week, .routines, .projects, .goals, .review, .settings:
+        case .week, .routines, .projects, .goals, .review, .settings:
             EmptyStateView(symbol: section.symbol, message: section.emptyMessage)
         }
     }
