@@ -9,21 +9,39 @@ Done when: the app runs, shows a menu bar icon and has no Dock icon.
 | # | Task | Owner | Status |
 |---|---|---|---|
 | 0.1 | Xcode project, shared scheme, SPM dependencies | lead | done |
-| 0.2 | Menu bar agent shell (`App/`) | lead | review (menu not yet seen or clicked) |
-| 0.3 | DesignSystem tokens and empty state | lead | review (not yet seen on screen) |
+| 0.2 | Menu bar agent shell (`App/`) | lead | done (approved) |
+| 0.3 | DesignSystem tokens and empty state | lead | done (approved) |
 | 0.4 | `Models/` + `Services/` placeholders, palette/contrast tests | data | done (10/10 tests pass) |
 | 0.5 | `Island/` stub, DynamicNotchKit API notes | island | done |
-| 0.6 | Planner window shell (sidebar + empty states) | planner | review (not yet seen on screen) |
+| 0.6 | Planner window shell (sidebar + empty states) | planner | done (approved) |
 | 0.7 | `Review/` placeholder, static QA of scaffold, Phase 0 checklist | review | done |
 | 0.8 | Accept Xcode license | owner | done |
 | 0.9 | Build, test, launch, verify no Dock icon | lead | done (build, tests, `UIElement`, no window at launch) |
-| 0.10 | Visual check: menu bar icon, menu, Planner window, Light/Dark | the owner or lead with Screen Recording | todo |
+| 0.10 | Visual check: menu bar icon, menu, Planner window, Light/Dark | owner | done (Phase 0 approved) |
 | 0.11 | First commit | owner | done |
+
+## Phase 1 — Data + CRUD
+Done when: the user can create a colour-coded task with a deadline and it persists after relaunch.
+`data` ships first; `planner` builds against it. Every task: XcodeBuildMCP build, no errors or new warnings.
+
+| # | Task | Owner | Status |
+|---|---|---|---|
+| 1.1 | All SwiftData models (CLAUDE.md §3) + model tests | data | done |
+| 1.2 | Store container (own file, in-memory for tests) + idempotent category seeding + tests | data | done |
+| 1.3 | Delete with undo, including relationships + tests | data | done (Cmd-Z in the running app: see 1.10) |
+| 1.4 | Pure query/progress functions the Phase 1 screens need + tests | data | done |
+| 1.5 | Wire container, calendar, undo and ⌘Z into `App/` | lead | doing |
+| 1.6 | Categories add/edit/delete | planner | blocked on 1.5 |
+| 1.7 | Tasks add/edit/delete/complete (in Today) | planner | blocked on 1.5 |
+| 1.8 | Projects add/edit/delete, milestones, linked tasks | planner | blocked on 1.5 |
+| 1.9 | Goals add/edit/delete, numeric progress | planner | blocked on 1.5 |
+| 1.10 | QA: build, test, launch, persistence across relaunch | review + lead | blocked on 1.6-1.9 |
+| 1.11 | `/swiftui-pro` review and fixes | lead | blocked on 1.10 and the owner installing the skill |
 
 ## Open items
 - Open Planner must come to the front over another app; a second click must not open a second window.
 - Quit with the Planner open, relaunch: check the window is not restored.
-- XcodeBuildMCP is not configured; Phase 0 was verified with `xcodebuild` and `DEVELOPER_DIR`.
+- XcodeBuildMCP is used through its CLI (`npx -y xcodebuildmcp@2.7.0`, telemetry off); no MCP server is registered.
 - Phase 1: tests are hosted in the app, so under test it must not open the real data store.
 
 ## Decisions needed before Phase 2 (from `island`, read from DynamicNotchKit 1.1.0 source, not run)
@@ -35,7 +53,6 @@ Done when: the app runs, shows a menu bar icon and has no Dock icon.
 - Hover-to-expand, click and click-outside dismiss are not provided; we build them ourselves.
 
 ## Later phases (not started; each needs the owner's go-ahead)
-- Phase 1 — Data + CRUD
 - Phase 2 — Island
 - Phase 3 — Timetable + Routines + Goals
 - Phase 4 — Reviews + Notifications
