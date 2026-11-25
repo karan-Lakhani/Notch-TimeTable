@@ -2,6 +2,7 @@ import AppKit
 import SwiftData
 import os
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Owned here so it exists before any scene and can be saved on quit.
     let modelContainer: ModelContainer = {
@@ -13,7 +14,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }()
 
+    /// Shared by the Planner window and the Island.
+    let appState = AppState()
+
+    private var islandController: IslandController?
     private let logger = Logger(subsystem: "com.islandplanner", category: "app")
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // The test host must not put anything on screen.
+        guard !DataStore.isRunningUnitTests else { return }
+        let controller = IslandController(modelContainer: modelContainer, appState: appState)
+        controller.start()
+        islandController = controller
+    }
 
     /// The app lives in the menu bar, so closing the planner must not quit it.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

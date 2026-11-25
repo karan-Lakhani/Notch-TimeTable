@@ -2,13 +2,11 @@ import SwiftUI
 
 /// Contents of the menu bar item's drop-down menu.
 struct MenuBarMenu: View {
-    @Environment(\.openWindow) private var openWindow
+    @Environment(AppState.self) private var appState
 
     var body: some View {
         Button("Open Planner") {
-            // An LSUIElement app is not activated automatically, so bring it forward first.
-            NSApplication.shared.activate()
-            openWindow(id: WindowID.planner)
+            appState.openPlanner()
         }
         .keyboardShortcut("o")
 
