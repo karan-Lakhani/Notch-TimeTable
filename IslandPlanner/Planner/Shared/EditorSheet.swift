@@ -3,7 +3,6 @@ import SwiftUI
 /// The frame every editor sheet shares: a title, a form, then Cancel and Save.
 struct EditorSheet<Content: View>: View {
     let title: String
-    let height: CGFloat
     let canSave: Bool
     /// Returns false to keep the sheet open.
     let save: () -> Bool
@@ -23,6 +22,8 @@ struct EditorSheet<Content: View>: View {
                 content
             }
             .formStyle(.grouped)
+            // The form is a scroll view; this gives it the height of its rows.
+            .fixedSize(horizontal: false, vertical: true)
 
             HStack {
                 Spacer()
@@ -40,6 +41,6 @@ struct EditorSheet<Content: View>: View {
             }
             .padding([.horizontal, .bottom], Spacing.l)
         }
-        .frame(width: PlannerLayout.sheetWidth, height: height)
+        .frame(width: PlannerLayout.sheetWidth)
     }
 }

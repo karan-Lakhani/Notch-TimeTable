@@ -17,7 +17,6 @@ struct MilestoneEditorSheet: View {
     var body: some View {
         EditorSheet(
             title: "Edit Milestone",
-            height: PlannerLayout.shortSheetHeight,
             canSave: draft.isValid,
             save: save
         ) {

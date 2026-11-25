@@ -17,7 +17,6 @@ struct CategoryEditorSheet: View {
     var body: some View {
         EditorSheet(
             title: targetID == nil ? "New Category" : "Edit Category",
-            height: PlannerLayout.mediumSheetHeight,
             canSave: draft.isValid,
             save: save
         ) {

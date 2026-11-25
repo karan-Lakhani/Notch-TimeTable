@@ -11,7 +11,8 @@ struct CategoriesView: View {
     @State private var editor: EditorRoute<CategoryDraft>?
 
     var body: some View {
-        Group {
+        // Stays put while the branch inside changes, so the toolbar and sheet do too.
+        ZStack {
             if categories.isEmpty {
                 EmptyStateView(
                     symbol: PlannerSection.categories.symbol,
@@ -28,9 +29,7 @@ struct CategoriesView: View {
                 .keyboardShortcut("n")
                 .help("New Category (Command-N)")
         }
-        .sheet(item: $editor) { route in
-            CategoryEditorSheet(route: route)
-        }
+        .sheet(item: $editor, content: CategoryEditorSheet.init)
     }
 
     private var list: some View {

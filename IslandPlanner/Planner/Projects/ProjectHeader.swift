@@ -20,6 +20,7 @@ struct ProjectHeader: View {
                     .accessibilityHidden(true)
                 Text(project.name)
                     .font(Typography.screenTitle)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 IconButton(title: "Edit \(project.name)", symbol: "pencil", action: onEdit)
@@ -31,6 +32,8 @@ struct ProjectHeader: View {
                 )
                 .font(Typography.caption)
                 .foregroundStyle(.secondary)
+                // Wraps in a narrow window.
+                .fixedSize(horizontal: false, vertical: true)
             }
             ProgressView(value: progress.fraction)
                 .tint(Color(storedHex: project.colorHex))

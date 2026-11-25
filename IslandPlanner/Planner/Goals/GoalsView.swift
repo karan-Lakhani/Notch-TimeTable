@@ -9,42 +9,14 @@ struct GoalsView: View {
     @Environment(\.undoManager) private var undoManager
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var period = GoalPeriod.week
-    @State private var offset = 0
+    @State private var shown = GoalPeriodSelection()
     @State private var selection: UUID?
     @State private var editor: EditorRoute<GoalDraft>?
 
-    /// A date inside the period on screen.
-    private var anchor: Date {
-        let component: Calendar.Component = period == .week ? .weekOfYear : .month
-        return appState.calendar.date(byAdding: component, value: offset, to: .now) ?? .now
-    }
-
-    private var periodLabel: String {
-        let start = appState.scheduleEngine.periodStart(for: period, containing: anchor)
-        guard period == .week else {
-            return start.formatted(.dateTime.month(.wide).year())
-        }
-        let lastDay = appState.calendar.date(byAdding: .day, value: 6, to: start) ?? start
-        return (start..<lastDay).formatted(date: .abbreviated, time: .omitted)
-    }
-
     var body: some View {
-        let visible = appState.scheduleEngine.goals(goals, for: period, containing: anchor)
-
-        VStack(spacing: 0) {
-            GoalPeriodBar(period: $period, offset: $offset, label: periodLabel)
-            Divider()
-            if visible.isEmpty {
-                EmptyStateView(
-                    symbol: PlannerSection.goals.symbol,
-                    message: "No goals for \(periodLabel).",
-                    actionTitle: "New Goal",
-                    action: add
-                )
-            } else {
-                list(visible)
-            }
+        // Redraws each minute so "current" follows the week and month boundaries.
+        TimelineView(.everyMinute) { timeline in
+            content(now: timeline.date)
         }
         .toolbar {
             Button("New Goal", systemImage: "plus", action: add)
@@ -52,14 +24,42 @@ struct GoalsView: View {
                 .help("New Goal (Command-N)")
         }
         .sheet(item: $editor) { route in
-            GoalEditorSheet(route: route)
+            GoalEditorSheet(route: route) { period, date in
+                shown.show(period, containing: date, engine: appState.scheduleEngine, now: .now)
+            }
         }
-        .onChange(of: period) {
-            offset = 0
+        // A goal that is no longer on screen must not stay selected.
+        .onChange(of: shown) {
             selection = nil
         }
     }
 
+    private func content(now: Date) -> some View {
+        let engine = appState.scheduleEngine
+        let visible = engine.goals(
+            goals,
+            for: shown.period,
+            containing: shown.anchor(engine: engine, now: now)
+        )
+        let label = shown.label(engine: engine, now: now)
+
+        return VStack(spacing: 0) {
+            GoalPeriodBar(period: $shown.period, offset: $shown.offset, label: label)
+            Divider()
+            if visible.isEmpty {
+                EmptyStateView(
+                    symbol: PlannerSection.goals.symbol,
+                    message: "No goals for \(label).",
+                    actionTitle: "New Goal",
+                    action: add
+                )
+            } else {
+                list(visible)
+            }
+        }
+    }
+
+    /// Edit and delete look goals up in `visible`, never among those off screen.
     private func list(_ visible: [Goal]) -> some View {
         List(selection: $selection) {
             ForEach(visible) { goal in
@@ -67,36 +67,37 @@ struct GoalsView: View {
                     goal: goal,
                     isSelected: selection == goal.id,
                     onStep: { step(goal, by: $0) },
-                    onEdit: { edit(goal.id) },
-                    onDelete: { delete(goal.id) }
+                    onEdit: { edit(goal) },
+                    onDelete: { delete(goal) }
                 )
                 .tag(goal.id)
             }
         }
         .contextMenu(forSelectionType: UUID.self) { ids in
-            if let id = ids.first {
-                Button("Edit") { edit(id) }
-                Button("Delete", role: .destructive) { delete(id) }
+            if let goal = visible.first(where: { ids.contains($0.id) }) {
+                Button("Edit") { edit(goal) }
+                Button("Delete", role: .destructive) { delete(goal) }
             }
         } primaryAction: { ids in
-            if let id = ids.first {
-                edit(id)
+            if let goal = visible.first(where: { ids.contains($0.id) }) {
+                edit(goal)
             }
         }
         .onDeleteCommand {
-            if let selection {
-                delete(selection)
+            if let goal = visible.first(where: { $0.id == selection }) {
+                delete(goal)
             }
         }
     }
 
     private func add() {
-        editor = EditorRoute(draft: GoalDraft(period: period, anchor: anchor))
+        let anchor = shown.anchor(engine: appState.scheduleEngine, now: .now)
+        editor = EditorRoute(draft: GoalDraft(period: shown.period, anchor: anchor))
     }
 
-    private func edit(_ id: UUID) {
-        guard let goal = goals.first(where: { $0.id == id }) else { return }
-        editor = EditorRoute(targetID: id, draft: GoalDraft(goal, anchor: anchor))
+    private func edit(_ goal: Goal) {
+        let anchor = shown.anchor(engine: appState.scheduleEngine, now: .now)
+        editor = EditorRoute(targetID: goal.id, draft: GoalDraft(goal, anchor: anchor))
     }
 
     private func step(_ goal: Goal, by amount: Int) {
@@ -107,9 +108,8 @@ struct GoalsView: View {
         }
     }
 
-    private func delete(_ id: UUID) {
-        guard let goal = goals.first(where: { $0.id == id }) else { return }
-        if selection == id { selection = nil }
+    private func delete(_ goal: Goal) {
+        if selection == goal.id { selection = nil }
         PlannerCommit.attempt {
             try DeletionService.delete(goal, in: modelContext, undoManager: undoManager)
         }

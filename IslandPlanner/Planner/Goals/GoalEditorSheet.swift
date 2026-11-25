@@ -4,21 +4,23 @@ import SwiftUI
 /// Adds or edits one goal.
 struct GoalEditorSheet: View {
     private let targetID: UUID?
+    /// Called after saving a goal that is new or has moved to the other period.
+    private let onPlace: (GoalPeriod, Date) -> Void
 
     @State private var draft: GoalDraft
     @FocusState private var isTitleFocused: Bool
     @Environment(AppState.self) private var appState
     @Environment(\.modelContext) private var modelContext
 
-    init(route: EditorRoute<GoalDraft>) {
+    init(route: EditorRoute<GoalDraft>, onPlace: @escaping (GoalPeriod, Date) -> Void) {
         targetID = route.targetID
+        self.onPlace = onPlace
         _draft = State(initialValue: route.draft)
     }
 
     var body: some View {
         EditorSheet(
             title: targetID == nil ? "New Goal" : "Edit Goal",
-            height: PlannerLayout.mediumSheetHeight,
             canSave: draft.isValid,
             save: save
         ) {
@@ -54,7 +56,8 @@ struct GoalEditorSheet: View {
             for: draft.period,
             containing: draft.anchor
         )
-        return PlannerCommit.save(modelContext) {
+        var isPlaced = false
+        let saved = PlannerCommit.save(modelContext) {
             let goal: Goal
             if let targetID {
                 // Gone if it was deleted while the sheet was open; there is nothing to update.
@@ -65,6 +68,7 @@ struct GoalEditorSheet: View {
                 if goal.period != draft.period {
                     goal.period = draft.period
                     goal.periodStart = periodStart
+                    isPlaced = true
                 }
             } else {
                 goal = Goal(
@@ -74,11 +78,16 @@ struct GoalEditorSheet: View {
                     target: target
                 )
                 modelContext.insert(goal)
+                isPlaced = true
             }
             goal.title = draft.trimmedTitle
             goal.setTarget(target)
             goal.setProgress(progress)
             goal.category = try modelContext.model(Category.self, id: draft.categoryID)
         }
+        if saved, isPlaced {
+            onPlace(draft.period, periodStart)
+        }
+        return saved
     }
 }

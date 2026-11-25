@@ -19,7 +19,6 @@ struct ProjectEditorSheet: View {
     var body: some View {
         EditorSheet(
             title: targetID == nil ? "New Project" : "Edit Project",
-            height: PlannerLayout.tallSheetHeight,
             canSave: draft.isValid,
             save: save
         ) {
@@ -37,7 +36,8 @@ struct ProjectEditorSheet: View {
             Section("Notes") {
                 TextEditor(text: $draft.notes)
                     .font(Typography.body)
-                    .frame(minHeight: Spacing.xl * 2)
+                    // A text editor has no natural height of its own.
+                    .frame(height: Spacing.xl * 3)
                     .accessibilityLabel("Notes")
             }
         }

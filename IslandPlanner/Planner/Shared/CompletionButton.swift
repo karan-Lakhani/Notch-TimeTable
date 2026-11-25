@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The round check used for tasks and milestones. Hovering previews the tick.
 struct CompletionButton: View {
-    /// Names the object in the VoiceOver label.
+    /// Names the object in the button's title.
     let name: String
     let isDone: Bool
     let action: () -> Void
@@ -19,15 +19,13 @@ struct CompletionButton: View {
     }
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.title3)
-                .foregroundStyle(isDone ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                .contentTransition(.symbolEffect(.replace))
-        }
-        .buttonStyle(.plain)
-        .onHover { isHovering = $0 }
-        .help(actionName)
-        .accessibilityLabel(actionName)
+        Button(actionName, systemImage: symbol, action: action)
+            .labelStyle(.iconOnly)
+            .buttonStyle(.plain)
+            .font(.title3)
+            .foregroundStyle(isDone ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+            .contentTransition(.symbolEffect(.replace))
+            .onHover { isHovering = $0 }
+            .help(actionName)
     }
 }

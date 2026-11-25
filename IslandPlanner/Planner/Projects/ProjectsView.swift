@@ -13,7 +13,8 @@ struct ProjectsView: View {
     @State private var editor: EditorRoute<ProjectDraft>?
 
     var body: some View {
-        Group {
+        // Stays put while the branch inside changes, so the toolbar and sheet do too.
+        ZStack {
             if projects.isEmpty {
                 EmptyStateView(
                     symbol: PlannerSection.projects.symbol,

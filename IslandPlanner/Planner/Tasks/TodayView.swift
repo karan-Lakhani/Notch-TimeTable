@@ -39,9 +39,7 @@ struct TodayView: View {
                 .keyboardShortcut("n")
                 .help("New Task (Command-N)")
         }
-        .sheet(item: $editor) { route in
-            TaskEditorSheet(route: route)
-        }
+        .sheet(item: $editor, content: TaskEditorSheet.init)
     }
 
     private func list(_ buckets: TaskBuckets) -> some View {

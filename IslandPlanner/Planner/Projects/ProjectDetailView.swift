@@ -28,12 +28,8 @@ struct ProjectDetailView: View {
                 list(appState.scheduleEngine.buckets(for: project.tasks, now: timeline.date))
             }
         }
-        .sheet(item: $taskEditor) { route in
-            TaskEditorSheet(route: route)
-        }
-        .sheet(item: $milestoneEditor) { route in
-            MilestoneEditorSheet(route: route)
-        }
+        .sheet(item: $taskEditor, content: TaskEditorSheet.init)
+        .sheet(item: $milestoneEditor, content: MilestoneEditorSheet.init)
     }
 
     private func list(_ buckets: TaskBuckets) -> some View {

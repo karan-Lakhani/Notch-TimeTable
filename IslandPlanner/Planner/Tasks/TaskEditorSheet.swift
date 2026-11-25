@@ -18,7 +18,6 @@ struct TaskEditorSheet: View {
     var body: some View {
         EditorSheet(
             title: targetID == nil ? "New Task" : "Edit Task",
-            height: PlannerLayout.tallSheetHeight,
             canSave: draft.isValid,
             save: save
         ) {
