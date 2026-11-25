@@ -67,7 +67,7 @@ struct ScheduleEngine: Sendable {
         }
     }
 
-    private func interval(of component: Calendar.Component, containing date: Date) -> DateInterval {
+    func interval(of component: Calendar.Component, containing date: Date) -> DateInterval {
         // Nil only for components a calendar cannot divide time into; not these.
         calendar.dateInterval(of: component, for: date)
             ?? DateInterval(start: calendar.startOfDay(for: date), duration: 86_400)
@@ -77,7 +77,7 @@ struct ScheduleEngine: Sendable {
         task.deadline ?? task.scheduledEnd ?? task.scheduledStart
     }
 
-    private func scheduledRange(_ task: TaskItem) -> (start: Date, end: Date)? {
+    func scheduledRange(_ task: TaskItem) -> (start: Date, end: Date)? {
         guard let start = task.scheduledStart ?? task.scheduledEnd else { return nil }
         return (start, task.scheduledEnd ?? start)
     }
@@ -89,7 +89,7 @@ struct ScheduleEngine: Sendable {
     }
 
     /// A block ending exactly at midnight belongs to the day it started.
-    private func isForDay(_ task: TaskItem, day: DateInterval) -> Bool {
+    func isForDay(_ task: TaskItem, day: DateInterval) -> Bool {
         if let deadline = task.deadline, deadline >= day.start, deadline < day.end { return true }
         guard let range = scheduledRange(task) else { return false }
         return range.start < day.end && (range.start >= day.start || range.end > day.start)
