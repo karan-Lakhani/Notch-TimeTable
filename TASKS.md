@@ -31,12 +31,12 @@ Done when: the user can create a colour-coded task with a deadline and it persis
 | 1.3 | Delete with undo, including relationships + tests | data | done (Cmd-Z in the running app: see 1.10) |
 | 1.4 | Pure query/progress functions the Phase 1 screens need + tests | data | done |
 | 1.5 | Wire container, calendar, undo and ⌘Z into `App/` | lead | done (undo uses the window's manager) |
-| 1.6 | Categories add/edit/delete | planner | review (builds, tests pass; not seen on screen) |
-| 1.7 | Tasks add/edit/delete/complete (in Today) | planner | review (builds, tests pass; not seen on screen) |
-| 1.8 | Projects add/edit/delete, milestones, linked tasks | planner | review (builds, tests pass; not seen on screen) |
-| 1.9 | Goals add/edit/delete, numeric progress | planner | review (builds, tests pass; not seen on screen) |
-| 1.10 | QA: build, test, launch, persistence across relaunch | review + lead | fixing (static QA + runtime run done; real relaunch and Cmd-Z pending) |
-| 1.11 | `/swiftui-pro` review and fixes | lead | doing (review run; fixes with planner and data) |
+| 1.6 | Categories add/edit/delete | planner | review (awaiting a manual check) |
+| 1.7 | Tasks add/edit/delete/complete (in Today) | planner | review (awaiting a manual check) |
+| 1.8 | Projects add/edit/delete, milestones, linked tasks | planner | review (awaiting a manual check) |
+| 1.9 | Goals add/edit/delete, numeric progress | planner | review (awaiting a manual check) |
+| 1.10 | QA: build, test, launch, persistence across relaunch | review + lead | review (67 tests; app launches, seeds once; task relaunch and Cmd-Z need the owner) |
+| 1.11 | `/swiftui-pro` review and fixes | lead | done |
 
 ## Open items
 - Open Planner must come to the front over another app; a second click must not open a second window.
