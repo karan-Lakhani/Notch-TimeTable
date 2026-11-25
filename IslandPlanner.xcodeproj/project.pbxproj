@@ -1,0 +1,188 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+
+/* Build files */
+		A10000000000000000000001 = {isa = PBXBuildFile; productRef = A80000000000000000000001; };
+		A10000000000000000000002 = {isa = PBXBuildFile; productRef = A80000000000000000000002; };
+		A10000000000000000000003 = {isa = PBXBuildFile; productRef = A80000000000000000000003; };
+
+/* Test host dependency */
+		A90000000000000000000001 = {isa = PBXContainerItemProxy; containerPortal = AA0000000000000000000001; proxyType = 1; remoteGlobalIDString = A50000000000000000000001; remoteInfo = IslandPlanner; };
+		A90000000000000000000002 = {isa = PBXTargetDependency; target = A50000000000000000000001; targetProxy = A90000000000000000000001; };
+
+/* Products */
+		A20000000000000000000001 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IslandPlanner.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000000000000000000002 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = IslandPlannerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+
+/* Folder-synchronised source groups */
+		A30000000000000000000001 = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
+		A30000000000000000000002 = {isa = PBXFileSystemSynchronizedRootGroup; path = Models; sourceTree = "<group>"; };
+		A30000000000000000000003 = {isa = PBXFileSystemSynchronizedRootGroup; path = Services; sourceTree = "<group>"; };
+		A30000000000000000000004 = {isa = PBXFileSystemSynchronizedRootGroup; path = Island; sourceTree = "<group>"; };
+		A30000000000000000000005 = {isa = PBXFileSystemSynchronizedRootGroup; path = Planner; sourceTree = "<group>"; };
+		A30000000000000000000006 = {isa = PBXFileSystemSynchronizedRootGroup; path = Review; sourceTree = "<group>"; };
+		A30000000000000000000007 = {isa = PBXFileSystemSynchronizedRootGroup; path = DesignSystem; sourceTree = "<group>"; };
+		A30000000000000000000008 = {isa = PBXFileSystemSynchronizedRootGroup; path = IslandPlannerTests; sourceTree = "<group>"; };
+
+/* Groups */
+		A40000000000000000000001 = {isa = PBXGroup; children = (A40000000000000000000002, A40000000000000000000003, ); sourceTree = "<group>"; };
+		A40000000000000000000002 = {isa = PBXGroup; path = IslandPlanner; sourceTree = "<group>"; children = (
+			A30000000000000000000001, A30000000000000000000002, A30000000000000000000003, A30000000000000000000004,
+			A30000000000000000000005, A30000000000000000000006, A30000000000000000000007, A30000000000000000000008, ); };
+		A40000000000000000000003 = {isa = PBXGroup; name = Products; sourceTree = "<group>"; children = (A20000000000000000000001, A20000000000000000000002, ); };
+
+/* Targets */
+		A50000000000000000000001 = {
+			isa = PBXNativeTarget;
+			name = IslandPlanner;
+			productName = IslandPlanner;
+			productReference = A20000000000000000000001;
+			productType = "com.apple.product-type.application";
+			buildConfigurationList = A70000000000000000000002;
+			buildPhases = (A60000000000000000000001, A60000000000000000000002, A60000000000000000000003, );
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (
+				A30000000000000000000001, A30000000000000000000002, A30000000000000000000003, A30000000000000000000004,
+				A30000000000000000000005, A30000000000000000000006, A30000000000000000000007, );
+			packageProductDependencies = (A80000000000000000000001, A80000000000000000000002, A80000000000000000000003, );
+		};
+		A50000000000000000000002 = {
+			isa = PBXNativeTarget;
+			name = IslandPlannerTests;
+			productName = IslandPlannerTests;
+			productReference = A20000000000000000000002;
+			productType = "com.apple.product-type.bundle.unit-test";
+			buildConfigurationList = A70000000000000000000003;
+			buildPhases = (A60000000000000000000004, A60000000000000000000005, A60000000000000000000006, );
+			buildRules = ();
+			dependencies = (A90000000000000000000002, );
+			fileSystemSynchronizedGroups = (A30000000000000000000008, );
+		};
+
+/* Build phases */
+		A60000000000000000000001 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A60000000000000000000002 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001, A10000000000000000000002, A10000000000000000000003, ); runOnlyForDeploymentPostprocessing = 0; };
+		A60000000000000000000003 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A60000000000000000000004 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A60000000000000000000005 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A60000000000000000000006 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+
+/* Packages */
+		AB0000000000000000000001 = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/MrKai77/DynamicNotchKit"; requirement = {kind = upToNextMajorVersion; minimumVersion = 1.1.0; }; };
+		AB0000000000000000000002 = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/sindresorhus/KeyboardShortcuts"; requirement = {kind = upToNextMajorVersion; minimumVersion = 3.1.0; }; };
+		AB0000000000000000000003 = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/sindresorhus/LaunchAtLogin-Modern"; requirement = {kind = upToNextMajorVersion; minimumVersion = 1.1.0; }; };
+		A80000000000000000000001 = {isa = XCSwiftPackageProductDependency; package = AB0000000000000000000001; productName = DynamicNotchKit; };
+		A80000000000000000000002 = {isa = XCSwiftPackageProductDependency; package = AB0000000000000000000002; productName = KeyboardShortcuts; };
+		A80000000000000000000003 = {isa = XCSwiftPackageProductDependency; package = AB0000000000000000000003; productName = LaunchAtLogin; };
+
+/* Project */
+		AA0000000000000000000001 = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2700; LastUpgradeCheck = 2700;
+				TargetAttributes = {A50000000000000000000002 = {TestTargetID = A50000000000000000000001; }; }; };
+			buildConfigurationList = A70000000000000000000001;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base, );
+			mainGroup = A40000000000000000000001;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (AB0000000000000000000001, AB0000000000000000000002, AB0000000000000000000003, );
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A40000000000000000000003;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (A50000000000000000000001, A50000000000000000000002, );
+		};
+
+/* Project configurations */
+		AC0000000000000000000001 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
+			ALWAYS_SEARCH_USER_PATHS = NO;
+			CLANG_ENABLE_MODULES = YES;
+			CLANG_ENABLE_OBJC_ARC = YES;
+			DEBUG_INFORMATION_FORMAT = dwarf;
+			ENABLE_STRICT_OBJC_MSGSEND = YES;
+			ENABLE_TESTABILITY = YES;
+			ENABLE_USER_SCRIPT_SANDBOXING = YES;
+			GCC_OPTIMIZATION_LEVEL = 0;
+			MACOSX_DEPLOYMENT_TARGET = 14.0;
+			ONLY_ACTIVE_ARCH = YES;
+			SDKROOT = macosx;
+			SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+			SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			SWIFT_VERSION = 6.0;
+		}; };
+		AC0000000000000000000002 = {isa = XCBuildConfiguration; name = Release; buildSettings = {
+			ALWAYS_SEARCH_USER_PATHS = NO;
+			CLANG_ENABLE_MODULES = YES;
+			CLANG_ENABLE_OBJC_ARC = YES;
+			DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			ENABLE_STRICT_OBJC_MSGSEND = YES;
+			ENABLE_USER_SCRIPT_SANDBOXING = YES;
+			MACOSX_DEPLOYMENT_TARGET = 14.0;
+			SDKROOT = macosx;
+			SWIFT_COMPILATION_MODE = wholemodule;
+			SWIFT_VERSION = 6.0;
+		}; };
+
+/* App configurations */
+		AC0000000000000000000003 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
+			CODE_SIGN_IDENTITY = "-";
+			CODE_SIGN_STYLE = Manual;
+			COMBINE_HIDPI_IMAGES = YES;
+			CURRENT_PROJECT_VERSION = 1;
+			GENERATE_INFOPLIST_FILE = YES;
+			INFOPLIST_KEY_CFBundleDisplayName = "Island Planner";
+			INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+			INFOPLIST_KEY_LSUIElement = YES;
+			LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks", );
+			MARKETING_VERSION = 0.1.0;
+			PRODUCT_BUNDLE_IDENTIFIER = com.islandplanner.IslandPlanner;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+		}; };
+		AC0000000000000000000004 = {isa = XCBuildConfiguration; name = Release; buildSettings = {
+			CODE_SIGN_IDENTITY = "-";
+			CODE_SIGN_STYLE = Manual;
+			COMBINE_HIDPI_IMAGES = YES;
+			CURRENT_PROJECT_VERSION = 1;
+			GENERATE_INFOPLIST_FILE = YES;
+			INFOPLIST_KEY_CFBundleDisplayName = "Island Planner";
+			INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+			INFOPLIST_KEY_LSUIElement = YES;
+			LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks", );
+			MARKETING_VERSION = 0.1.0;
+			PRODUCT_BUNDLE_IDENTIFIER = com.islandplanner.IslandPlanner;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+		}; };
+
+/* Test configurations */
+		AC0000000000000000000005 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
+			BUNDLE_LOADER = "$(TEST_HOST)";
+			CODE_SIGN_IDENTITY = "-";
+			CODE_SIGN_STYLE = Manual;
+			GENERATE_INFOPLIST_FILE = YES;
+			PRODUCT_BUNDLE_IDENTIFIER = com.islandplanner.IslandPlannerTests;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/IslandPlanner.app/Contents/MacOS/IslandPlanner";
+		}; };
+		AC0000000000000000000006 = {isa = XCBuildConfiguration; name = Release; buildSettings = {
+			BUNDLE_LOADER = "$(TEST_HOST)";
+			CODE_SIGN_IDENTITY = "-";
+			CODE_SIGN_STYLE = Manual;
+			GENERATE_INFOPLIST_FILE = YES;
+			PRODUCT_BUNDLE_IDENTIFIER = com.islandplanner.IslandPlannerTests;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/IslandPlanner.app/Contents/MacOS/IslandPlanner";
+		}; };
+
+/* Configuration lists */
+		A70000000000000000000001 = {isa = XCConfigurationList; buildConfigurations = (AC0000000000000000000001, AC0000000000000000000002, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A70000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (AC0000000000000000000003, AC0000000000000000000004, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A70000000000000000000003 = {isa = XCConfigurationList; buildConfigurations = (AC0000000000000000000005, AC0000000000000000000006, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = AA0000000000000000000001;
+}
