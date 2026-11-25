@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 enum WindowID {
@@ -19,7 +20,9 @@ struct IslandPlannerApp: App {
         Window("Island Planner", id: WindowID.planner) {
             PlannerRootView()
                 .environment(appState)
+                .environment(\.calendar, appState.calendar)
         }
+        .modelContainer(appDelegate.modelContainer)
         .defaultSize(width: 960, height: 640)
     }
 }

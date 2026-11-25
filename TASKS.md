@@ -30,11 +30,11 @@ Done when: the user can create a colour-coded task with a deadline and it persis
 | 1.2 | Store container (own file, in-memory for tests) + idempotent category seeding + tests | data | done |
 | 1.3 | Delete with undo, including relationships + tests | data | done (Cmd-Z in the running app: see 1.10) |
 | 1.4 | Pure query/progress functions the Phase 1 screens need + tests | data | done |
-| 1.5 | Wire container, calendar, undo and ⌘Z into `App/` | lead | doing |
-| 1.6 | Categories add/edit/delete | planner | blocked on 1.5 |
-| 1.7 | Tasks add/edit/delete/complete (in Today) | planner | blocked on 1.5 |
-| 1.8 | Projects add/edit/delete, milestones, linked tasks | planner | blocked on 1.5 |
-| 1.9 | Goals add/edit/delete, numeric progress | planner | blocked on 1.5 |
+| 1.5 | Wire container, calendar, undo and ⌘Z into `App/` | lead | done (undo uses the window's manager) |
+| 1.6 | Categories add/edit/delete | planner | doing |
+| 1.7 | Tasks add/edit/delete/complete (in Today) | planner | todo |
+| 1.8 | Projects add/edit/delete, milestones, linked tasks | planner | todo |
+| 1.9 | Goals add/edit/delete, numeric progress | planner | todo |
 | 1.10 | QA: build, test, launch, persistence across relaunch | review + lead | blocked on 1.6-1.9 |
 | 1.11 | `/swiftui-pro` review and fixes | lead | blocked on 1.10 and the owner installing the skill |
 
@@ -42,7 +42,10 @@ Done when: the user can create a colour-coded task with a deadline and it persis
 - Open Planner must come to the front over another app; a second click must not open a second window.
 - Quit with the Planner open, relaunch: check the window is not restored.
 - XcodeBuildMCP is used through its CLI (`npx -y xcodebuildmcp@2.7.0`, telemetry off); no MCP server is registered.
-- Phase 1: tests are hosted in the app, so under test it must not open the real data store.
+- A real Cmd-Z keypress in the app is unverified (the responder-chain `undo:` path was probed and works).
+- Cmd-Z covers deletes only, not edits. Routine delete with undo is left for Phase 3.
+- Overdue = past deadline, or no deadline and scheduled before today (to confirm).
+- Project progress counts each task and each milestone as one unit (to confirm).
 
 ## Decisions needed before Phase 2 (from `island`, read from DynamicNotchKit 1.1.0 source, not run)
 - Non-notch fallback: the floating style has no compact state and is not a black capsule.

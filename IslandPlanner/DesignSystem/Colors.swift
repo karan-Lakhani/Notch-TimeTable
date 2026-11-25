@@ -29,6 +29,23 @@ struct RGBColor: Hashable, Sendable {
         )
     }
 
+    /// The sRGB value of a picked colour, clamped for wide-gamut choices.
+    init?(_ color: Color) {
+        guard let converted = NSColor(color).usingColorSpace(.sRGB) else { return nil }
+        func clamp(_ channel: CGFloat) -> Double { min(max(Double(channel), 0), 1) }
+        self.init(
+            red: clamp(converted.redComponent),
+            green: clamp(converted.greenComponent),
+            blue: clamp(converted.blueComponent)
+        )
+    }
+
+    /// `#RRGGBB`, the format models store.
+    var hex: String {
+        func byte(_ channel: Double) -> Int { Int((channel * 255).rounded()) }
+        return String(format: "#%02X%02X%02X", byte(red), byte(green), byte(blue))
+    }
+
     var relativeLuminance: Double {
         func linear(_ channel: Double) -> Double {
             channel <= 0.04045 ? channel / 12.92 : pow((channel + 0.055) / 1.055, 2.4)
