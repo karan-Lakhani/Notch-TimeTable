@@ -5,6 +5,7 @@ struct TaskSection: View {
     let title: String
     let tasks: [TaskItem]
     var isOverdue = false
+    var showsProject = true
     let selection: UUID?
     let onToggle: (TaskItem) -> Void
     let onEdit: (UUID) -> Void
@@ -18,6 +19,7 @@ struct TaskSection: View {
                         task: task,
                         isOverdue: isOverdue,
                         isSelected: selection == task.id,
+                        showsProject: showsProject,
                         onToggle: { onToggle(task) },
                         onEdit: { onEdit(task.id) },
                         onDelete: { onDelete(task.id) }

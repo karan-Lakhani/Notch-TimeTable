@@ -14,9 +14,11 @@ struct PlannerSectionView: View {
         switch section {
         case .today:
             TodayView()
+        case .projects:
+            ProjectsView()
         case .categories:
             CategoriesView()
-        case .week, .routines, .projects, .goals, .review, .settings:
+        case .week, .routines, .goals, .review, .settings:
             EmptyStateView(symbol: section.symbol, message: section.emptyMessage)
         }
     }
