@@ -1,11 +1,6 @@
 import Foundation
 import SwiftData
 
-enum GoalPeriod: String, Codable, CaseIterable, Sendable {
-    case week
-    case month
-}
-
 /// A weekly or monthly target with numeric progress.
 @Model
 final class Goal {

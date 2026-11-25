@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import SwiftData
 import os
 
@@ -10,81 +10,105 @@ import os
 /// object is snapshotted here and rebuilt on undo, relinking related objects by `id`.
 /// The rebuilt object is a new instance with the same `id`, so views must not hold on
 /// to a deleted reference.
+///
+/// A failed delete throws. A failed undo or redo has no caller to throw to, so it goes to
+/// `onUndoFailure`, which by default shows the user an alert.
 @MainActor
 enum DeletionService {
+    typealias UndoFailureHandler = @MainActor (UndoFailure) -> Void
+
     static func delete(
         _ category: Category,
         in context: ModelContext,
-        undoManager: UndoManager?
+        undoManager: UndoManager?,
+        onUndoFailure: @escaping UndoFailureHandler = DeletionService.presentUndoFailure
     ) throws {
-        try perform(category, as: CategorySnapshot.self, in: context, undoManager: undoManager)
+        try perform(
+            category, as: CategorySnapshot.self, in: context,
+            undoManager: undoManager, onUndoFailure: onUndoFailure
+        )
     }
 
     /// Also deletes the project's milestones. Its tasks stay, unassigned.
     static func delete(
         _ project: Project,
         in context: ModelContext,
-        undoManager: UndoManager?
+        undoManager: UndoManager?,
+        onUndoFailure: @escaping UndoFailureHandler = DeletionService.presentUndoFailure
     ) throws {
-        try perform(project, as: ProjectSnapshot.self, in: context, undoManager: undoManager)
+        try perform(
+            project, as: ProjectSnapshot.self, in: context,
+            undoManager: undoManager, onUndoFailure: onUndoFailure
+        )
     }
 
     static func delete(
         _ milestone: Milestone,
         in context: ModelContext,
-        undoManager: UndoManager?
+        undoManager: UndoManager?,
+        onUndoFailure: @escaping UndoFailureHandler = DeletionService.presentUndoFailure
     ) throws {
-        try perform(milestone, as: MilestoneSnapshot.self, in: context, undoManager: undoManager)
+        try perform(
+            milestone, as: MilestoneSnapshot.self, in: context,
+            undoManager: undoManager, onUndoFailure: onUndoFailure
+        )
     }
 
     static func delete(
         _ task: TaskItem,
         in context: ModelContext,
-        undoManager: UndoManager?
+        undoManager: UndoManager?,
+        onUndoFailure: @escaping UndoFailureHandler = DeletionService.presentUndoFailure
     ) throws {
-        try perform(task, as: TaskSnapshot.self, in: context, undoManager: undoManager)
+        try perform(
+            task, as: TaskSnapshot.self, in: context,
+            undoManager: undoManager, onUndoFailure: onUndoFailure
+        )
     }
 
     static func delete(
         _ goal: Goal,
         in context: ModelContext,
-        undoManager: UndoManager?
+        undoManager: UndoManager?,
+        onUndoFailure: @escaping UndoFailureHandler = DeletionService.presentUndoFailure
     ) throws {
-        try perform(goal, as: GoalSnapshot.self, in: context, undoManager: undoManager)
+        try perform(
+            goal, as: GoalSnapshot.self, in: context,
+            undoManager: undoManager, onUndoFailure: onUndoFailure
+        )
     }
 
-    private static let logger = Logger(subsystem: "com.islandplanner", category: "deletion")
-
-    private static func perform<Snapshot: ModelSnapshot>(
-        _ model: Snapshot.Model,
-        as _: Snapshot.Type,
-        in context: ModelContext,
-        undoManager: UndoManager?
-    ) throws {
-        // Save pending edits first, so a failed delete can be rolled back on its own.
-        try context.save()
-        let snapshot = Snapshot(model)
-        context.delete(model)
-        try saveOrRollBack(context)
-
-        register(Snapshot.actionName, on: undoManager, in: context) { context, undoManager in
-            try snapshot.restore(into: context)
-            try saveOrRollBack(context)
-
-            register(Snapshot.actionName, on: undoManager, in: context) { context, undoManager in
-                // Redo takes a fresh snapshot, keeping any edits made since the undo.
-                guard let restored = try context.model(Snapshot.Model.self, id: snapshot.id) else {
-                    return
-                }
-                try perform(restored, as: Snapshot.self, in: context, undoManager: undoManager)
-            }
+    static func presentUndoFailure(_ failure: UndoFailure) {
+        // Deferred so the alert's modal run loop starts after the undo manager has finished.
+        Task { @MainActor in
+            _ = NSApplication.shared.presentError(failure)
         }
     }
 
-    private static func register(
+    /// Saves pending edits, then applies and saves `changes`. A failure rolls back only
+    /// `changes`.
+    @discardableResult
+    static func transaction<Result>(
+        in context: ModelContext,
+        _ changes: () throws -> Result
+    ) throws -> Result {
+        try context.save()
+        do {
+            let result = try changes()
+            try context.save()
+            return result
+        } catch {
+            context.rollback()
+            throw error
+        }
+    }
+
+    /// Adds one step to `undoManager`. Not private so tests can make a step fail.
+    static func register(
         _ actionName: String,
         on undoManager: UndoManager?,
         in context: ModelContext,
+        onFailure: @escaping UndoFailureHandler,
         action: @escaping @MainActor (ModelContext, UndoManager) throws -> Void
     ) {
         guard let undoManager else { return }
@@ -95,10 +119,14 @@ enum DeletionService {
             nonisolated(unsafe) let context = context
             MainActor.assumeIsolated {
                 guard let undoManager else { return }
+                let isRedo = undoManager.isRedoing
                 do {
                     try action(context, undoManager)
                 } catch {
-                    logger.error("\(actionName) undo failed: \(error)")
+                    logger.error("\(actionName) \(isRedo ? "redo" : "undo") failed: \(error)")
+                    onFailure(
+                        UndoFailure(actionName: actionName, isRedo: isRedo, underlying: error)
+                    )
                 }
             }
         }
@@ -106,12 +134,40 @@ enum DeletionService {
         undoManager.endUndoGrouping()
     }
 
-    private static func saveOrRollBack(_ context: ModelContext) throws {
-        do {
-            try context.save()
-        } catch {
-            context.rollback()
-            throw error
+    private static let logger = Logger(subsystem: "com.islandplanner", category: "deletion")
+
+    private static func perform<Snapshot: ModelSnapshot>(
+        _ model: Snapshot.Model,
+        as _: Snapshot.Type,
+        in context: ModelContext,
+        undoManager: UndoManager?,
+        onUndoFailure: @escaping UndoFailureHandler
+    ) throws {
+        let snapshot = try transaction(in: context) {
+            let snapshot = Snapshot(model)
+            context.delete(model)
+            return snapshot
+        }
+
+        register(
+            Snapshot.actionName, on: undoManager, in: context, onFailure: onUndoFailure
+        ) { context, undoManager in
+            try transaction(in: context) {
+                try snapshot.restore(into: context)
+            }
+
+            register(
+                Snapshot.actionName, on: undoManager, in: context, onFailure: onUndoFailure
+            ) { context, undoManager in
+                // Redo takes a fresh snapshot, keeping any edits made since the undo.
+                guard let restored = try context.model(Snapshot.Model.self, id: snapshot.id) else {
+                    return
+                }
+                try perform(
+                    restored, as: Snapshot.self, in: context,
+                    undoManager: undoManager, onUndoFailure: onUndoFailure
+                )
+            }
         }
     }
 }
