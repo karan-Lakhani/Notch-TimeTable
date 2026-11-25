@@ -31,12 +31,26 @@ Done when: the user can create a colour-coded task with a deadline and it persis
 | 1.3 | Delete with undo, including relationships + tests | data | done (Cmd-Z in the running app: see 1.10) |
 | 1.4 | Pure query/progress functions the Phase 1 screens need + tests | data | done |
 | 1.5 | Wire container, calendar, undo and ⌘Z into `App/` | lead | done (undo uses the window's manager) |
-| 1.6 | Categories add/edit/delete | planner | review (awaiting a manual check) |
-| 1.7 | Tasks add/edit/delete/complete (in Today) | planner | review (awaiting a manual check) |
-| 1.8 | Projects add/edit/delete, milestones, linked tasks | planner | review (awaiting a manual check) |
-| 1.9 | Goals add/edit/delete, numeric progress | planner | review (awaiting a manual check) |
-| 1.10 | QA: build, test, launch, persistence across relaunch | review + lead | review (67 tests; app launches, seeds once; task relaunch and Cmd-Z need the owner) |
+| 1.6 | Categories add/edit/delete | planner | done (approved Phase 1) |
+| 1.7 | Tasks add/edit/delete/complete (in Today) | planner | done (approved Phase 1) |
+| 1.8 | Projects add/edit/delete, milestones, linked tasks | planner | done (approved Phase 1) |
+| 1.9 | Goals add/edit/delete, numeric progress | planner | done (approved Phase 1) |
+| 1.10 | QA: build, test, launch, persistence across relaunch | review + lead | done (approved Phase 1) |
 | 1.11 | `/swiftui-pro` review and fixes | lead | done |
+
+## Phase 2 — Island
+Done when: checking a task in the notch updates the Planner instantly.
+
+| # | Task | Owner | Status |
+|---|---|---|---|
+| 2.1 | Now / Next / time left / today's progress as pure functions + tests | data | doing |
+| 2.2 | Decide DynamicNotchKit limits (below) | owner | doing |
+| 2.3 | Share one AppState and store with the Island; start it at launch | lead | todo |
+| 2.4 | Island controller: compact, expanded on hover, panel on click, screen changes | island | blocked on 2.1-2.3 |
+| 2.5 | Compact, Expanded and Panel views (Today / This Week / Goals), check-off | island | blocked on 2.4 |
+| 2.6 | QA on the notch + `/swiftui-pro` | review + lead | blocked on 2.5 |
+
+Deadline alert and celebrate animation are Phase 5.
 
 ## Open items
 - Open Planner must come to the front over another app; a second click must not open a second window.
@@ -61,7 +75,6 @@ Done when: the user can create a colour-coded task with a deadline and it persis
 - Hover-to-expand, click and click-outside dismiss are not provided; we build them ourselves.
 
 ## Later phases (not started; each needs the owner's go-ahead)
-- Phase 2 — Island
 - Phase 3 — Timetable + Routines + Goals
 - Phase 4 — Reviews + Notifications
 - Phase 5 — Polish
