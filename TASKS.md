@@ -35,8 +35,8 @@ Done when: the user can create a colour-coded task with a deadline and it persis
 | 1.7 | Tasks add/edit/delete/complete (in Today) | planner | review (builds, tests pass; not seen on screen) |
 | 1.8 | Projects add/edit/delete, milestones, linked tasks | planner | review (builds, tests pass; not seen on screen) |
 | 1.9 | Goals add/edit/delete, numeric progress | planner | review (builds, tests pass; not seen on screen) |
-| 1.10 | QA: build, test, launch, persistence across relaunch | review + lead | doing |
-| 1.11 | `/swiftui-pro` review and fixes | lead | blocked on 1.10 and the owner installing the skill |
+| 1.10 | QA: build, test, launch, persistence across relaunch | review + lead | fixing (static QA + runtime run done; real relaunch and Cmd-Z pending) |
+| 1.11 | `/swiftui-pro` review and fixes | lead | doing (review run; fixes with planner and data) |
 
 ## Open items
 - Open Planner must come to the front over another app; a second click must not open a second window.
@@ -45,6 +45,7 @@ Done when: the user can create a colour-coded task with a deadline and it persis
 - Not built: linking tasks to goals (`Goal.linkedTasks` has no UI) and category reordering. Suggested: Phase 3.
 - Planner drafts have no unit tests.
 - QA: delete, undo and redo while the item is on screen, to catch crashes from views holding a deleted model.
+- Check by hand: quick-add a task, delete another row, press Cmd-Z (the field still has focus).
 - A real Cmd-Z keypress in the app is unverified (the responder-chain `undo:` path was probed and works).
 - Drag-to-reorder in Today (CLAUDE.md §1) is not built: TaskItem has no order field. Needs a phase.
 - Cmd-Z covers deletes only, not edits. Routine delete with undo is left for Phase 3.
