@@ -46,9 +46,9 @@ Done when: checking a task in the notch updates the Planner instantly.
 | 2.1 | Now / Next / time left / today's progress as pure functions + tests | data | done (84 tests) |
 | 2.2 | Decide DynamicNotchKit limits (below) | owner | done |
 | 2.3 | Share one AppState and store with the Island; start it at launch | lead | done |
-| 2.4 | Island controller: compact, expanded on hover, panel on click, screen changes | island | review (builds, tests pass; runtime QA pending) |
-| 2.5 | Compact, Expanded and Panel views (Today / This Week / Goals), check-off | island | review (builds, tests pass; runtime QA pending) |
-| 2.6 | QA on the notch + `/swiftui-pro` | review + lead | fixing (compact, panel, check-off sync verified on the notch; island has the fix list) |
+| 2.4 | Island controller: compact, expanded on hover, panel on click, screen changes | island | review (awaiting a manual check) |
+| 2.5 | Compact, Expanded and Panel views (Today / This Week / Goals), check-off | island | review (awaiting a manual check) |
+| 2.6 | QA on the notch + `/swiftui-pro` | review + lead | review (awaiting a manual check) |
 
 Deadline alert and celebrate animation are Phase 5.
 
@@ -73,6 +73,10 @@ Deadline alert and celebrate animation are Phase 5.
 
 Library limits that still apply: hover-to-expand, click and click-outside dismiss are ours to build;
 the spring may settle slightly past 450 ms (measure it).
+
+## Phase 2 checks only a person can do
+Hover open/close; pause then click; typing in another app after closing; Escape; click outside;
+full screen; lid closed or external display; sleep/wake; rollover when a block ends; VoiceOver.
 
 ## Later phases (not started; each needs the owner's go-ahead)
 - Phase 3 — Timetable + Routines + Goals
