@@ -18,7 +18,7 @@ Done when: the app runs, shows a menu bar icon and has no Dock icon.
 | 0.8 | Accept Xcode license | owner | done |
 | 0.9 | Build, test, launch, verify no Dock icon | lead | done (build, tests, `UIElement`, no window at launch) |
 | 0.10 | Visual check: menu bar icon, menu, Planner window, Light/Dark | the owner or lead with Screen Recording | todo |
-| 0.11 | First commit | lead | blocked on 0.10 |
+| 0.11 | First commit | owner | done |
 
 ## Open items
 - Open Planner must come to the front over another app; a second click must not open a second window.
