@@ -10,13 +10,19 @@ struct CategoryChip: View {
 
     private static let tintAmount = 0.15
 
-    private var textColor: Color {
-        guard let tint = RGBColor(hex: colorHex) else { return .primary }
-        // Approximates the window behind the chip, then composites the tint over it.
+    /// The tint composited over an approximation of the window. It is opaque, so the text
+    /// keeps its contrast on a highlighted row too.
+    private var fill: RGBColor? {
+        guard let tint = RGBColor(hex: colorHex) else { return nil }
         let base = colorScheme == .dark
             ? RGBColor(red: 0.16, green: 0.16, blue: 0.16)
             : RGBColor.white
-        return tint.readable(on: base.mixed(with: tint, amount: Self.tintAmount)).color
+        return base.mixed(with: tint, amount: Self.tintAmount)
+    }
+
+    private var textColor: Color {
+        guard let tint = RGBColor(hex: colorHex), let fill else { return .primary }
+        return tint.readable(on: fill).color
     }
 
     var body: some View {
@@ -26,7 +32,7 @@ struct CategoryChip: View {
             .padding(.horizontal, Spacing.xs)
             .padding(.vertical, Spacing.xxs)
             .background(
-                Color(storedHex: colorHex).opacity(Self.tintAmount),
+                fill?.color ?? .clear,
                 in: .rect(cornerRadius: CornerRadius.chip)
             )
             .lineLimit(1)
