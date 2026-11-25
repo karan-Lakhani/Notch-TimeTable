@@ -10,33 +10,40 @@ struct IslandSummaryView: View {
 
     var body: some View {
         HStack(spacing: Spacing.s) {
-            IslandProgressBadge(progress: agenda.progress)
+            Button(action: model.onShowPanel) {
+                HStack(spacing: Spacing.s) {
+                    IslandProgressBadge(progress: agenda.progress)
 
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                IslandAgendaLine(
-                    caption: "Now",
-                    task: agenda.current,
-                    emptyText: "Nothing scheduled",
-                    isCurrent: true
-                ) {
-                    if let current = agenda.current {
-                        IslandTimeLeftText(task: current, engine: appState.scheduleEngine)
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        IslandAgendaLine(
+                            caption: "Now",
+                            task: agenda.current,
+                            emptyText: "Nothing scheduled",
+                            isCurrent: true
+                        ) {
+                            if let current = agenda.current {
+                                IslandTimeLeftText(task: current, engine: appState.scheduleEngine)
+                            }
+                        }
+                        IslandAgendaLine(
+                            caption: "Next",
+                            task: agenda.next,
+                            emptyText: "Nothing else today",
+                            isCurrent: false
+                        ) {
+                            if let start = agenda.next?.scheduledStart {
+                                Text(IslandText.time(start))
+                                    .font(Typography.countdown)
+                                    .foregroundStyle(Palette.islandSecondaryText)
+                            }
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                IslandAgendaLine(
-                    caption: "Next",
-                    task: agenda.next,
-                    emptyText: "Nothing else today",
-                    isCurrent: false
-                ) {
-                    if let start = agenda.next?.scheduledStart {
-                        Text(IslandText.time(start))
-                            .font(Typography.countdown)
-                            .foregroundStyle(Palette.islandSecondaryText)
-                    }
-                }
+                .contentShape(.rect)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .buttonStyle(.plain)
+            .accessibilityHint("Shows all tasks")
 
             if let current = agenda.current {
                 IslandCompleteButton(
@@ -52,7 +59,5 @@ struct IslandSummaryView: View {
             }
             IslandIconButton(title: "Show all tasks", symbol: "chevron.down", action: model.onShowPanel)
         }
-        .contentShape(.rect)
-        .onTapGesture(perform: model.onShowPanel)
     }
 }

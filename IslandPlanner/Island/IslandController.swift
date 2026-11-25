@@ -1,5 +1,4 @@
 import AppKit
-import Combine
 import SwiftData
 import SwiftUI
 
@@ -16,8 +15,8 @@ final class IslandController {
     private var isOpen = false
     private var hoverTask: Task<Void, Never>?
     private var screenTask: Task<Void, Never>?
-    private var clickMonitors: [Any] = []
-    private var cancellables: Set<AnyCancellable> = []
+    private var eventMonitors: [Any] = []
+    private var observers: [Task<Void, Never>] = []
 
     init(modelContainer: ModelContainer, appState: AppState) {
         self.modelContainer = modelContainer
@@ -28,7 +27,6 @@ final class IslandController {
     func start() {
         guard presenter == nil else { return }
         model.onShowPanel = { [weak self] in self?.showPanel() }
-        model.onDismiss = { [weak self] in self?.collapse() }
         model.onOpenPlanner = { [weak self] in self?.openPlanner() }
 
         let presenter = IslandPresenter(
@@ -69,6 +67,7 @@ final class IslandController {
         model.openContent = .summary
         isOpen = true
         presenter?.setOpen(true)
+        installEventMonitors()
     }
 
     private func showPanel() {
@@ -78,13 +77,15 @@ final class IslandController {
         }
         isOpen = true
         presenter?.setOpen(true)
-        installClickMonitors()
+        installEventMonitors()
     }
 
     /// `openContent` is left alone, so a closing panel does not change shape on the way out.
     private func collapse() {
         hoverTask?.cancel()
-        removeClickMonitors()
+        removeEventMonitors()
+        // Even when already closed: a click on the compact Island also takes the keyboard.
+        presenter?.releaseKeyboard()
         guard isOpen else { return }
         isOpen = false
         presenter?.setOpen(false)
@@ -95,31 +96,52 @@ final class IslandController {
         appState.openPlanner()
     }
 
-    // MARK: - Click outside
+    // MARK: - Clicks and keys while open
 
-    private func installClickMonitors() {
-        guard clickMonitors.isEmpty else { return }
-        let mask: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
-        // Clicks delivered to other apps, including through the clear part of our window.
-        if let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { [weak self] _ in
-            self?.collapse()
-        }) {
-            clickMonitors.append(global)
-        }
-        // Clicks in our own other windows, such as the Planner or the menu bar item.
-        if let local = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { [weak self] event in
-            if let self, event.window !== self.presenter?.window {
+    private func installEventMonitors() {
+        guard eventMonitors.isEmpty else { return }
+        let mouse: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+        let monitors = [
+            // Clicks delivered to other apps, including through the clear part of our window.
+            NSEvent.addGlobalMonitorForEvents(matching: mouse) { [weak self] _ in
+                self?.collapse()
+            },
+            NSEvent.addLocalMonitorForEvents(matching: mouse) { [weak self] event in
+                self?.clicked(event)
+                return event
+            },
+            // Keys only arrive while the Island's panel is key, that is after a click on it.
+            NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+                guard let self, event.keyCode == IslandKeyCode.escape,
+                      event.window === self.presenter?.window
+                else { return event }
                 self.collapse()
-            }
-            return event
-        }) {
-            clickMonitors.append(local)
+                return nil
+            },
+        ]
+        eventMonitors = monitors.compactMap(\.self)
+    }
+
+    /// A click delivered to this app.
+    private func clicked(_ event: NSEvent) {
+        guard let window = presenter?.window, event.window === window else {
+            // One of our other windows, such as the Planner or the menu bar item.
+            collapse()
+            return
+        }
+        // The library's empty band beside the notch, where the compact Island was a moment
+        // ago, is outside our content, so no view there can take the click.
+        if event.type == .leftMouseDown, model.openContent == .summary,
+           let notchHeight = window.screen?.safeAreaInsets.top,
+           IslandHitArea.topBand(windowSize: window.frame.size, notchHeight: notchHeight)
+               .contains(event.locationInWindow) {
+            showPanel()
         }
     }
 
-    private func removeClickMonitors() {
-        clickMonitors.forEach(NSEvent.removeMonitor)
-        clickMonitors = []
+    private func removeEventMonitors() {
+        eventMonitors.forEach(NSEvent.removeMonitor)
+        eventMonitors = []
     }
 
     // MARK: - System changes
@@ -140,21 +162,21 @@ final class IslandController {
         }
     }
 
-    /// Some of these are posted off the main thread, so hop there first.
+    /// Some of these are posted off the main thread; the task brings them back to it.
     private func observe(
         _ name: Notification.Name,
         in center: NotificationCenter = .default,
         perform action: @escaping @MainActor (IslandController) -> Void
     ) {
-        center.publisher(for: name)
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                MainActor.assumeIsolated {
-                    guard let self else { return }
-                    action(self)
-                }
+        // Subscribed here, so nothing posted before the task first runs is missed. Only the
+        // name is passed on, because a Notification cannot cross actors.
+        let notifications = center.notifications(named: name).map(\.name)
+        observers.append(Task { [weak self] in
+            for await _ in notifications {
+                guard let self else { return }
+                action(self)
             }
-            .store(in: &cancellables)
+        })
     }
 
     /// DynamicNotchKit rebuilds its window on the first screen whenever screens change, so

@@ -30,7 +30,6 @@ struct IslandExpandedView: View {
                     .padding(.bottom, -IslandLayout.notchContentInset)
             }
         }
-        .onExitCommand(perform: model.onDismiss)
         .modifier(IslandRefresh(tasks: tasks, now: now))
     }
 }

@@ -14,7 +14,6 @@ final class IslandModel {
     private(set) var refreshCount = 0
 
     @ObservationIgnored var onShowPanel: () -> Void = {}
-    @ObservationIgnored var onDismiss: () -> Void = {}
     @ObservationIgnored var onOpenPlanner: () -> Void = {}
 
     @ObservationIgnored private let modelContext: ModelContext

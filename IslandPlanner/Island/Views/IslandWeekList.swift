@@ -17,7 +17,8 @@ struct IslandWeekList: View {
                 symbol: "calendar",
                 message: "Nothing planned this week",
                 actionTitle: "Open Planner",
-                action: model.onOpenPlanner
+                action: model.onOpenPlanner,
+                isCompact: true
             )
         } else {
             ScrollView {

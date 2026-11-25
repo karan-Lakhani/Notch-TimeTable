@@ -84,6 +84,14 @@ final class IslandPresenter {
         )
     }
 
+    /// Hands the keyboard back if a click made the Island's panel key. Ordering a key window
+    /// out is what returns focus; ordering it front again does not take it.
+    func releaseKeyboard() {
+        guard let window, window.isKeyWindow else { return }
+        window.orderOut(nil)
+        window.orderFrontRegardless()
+    }
+
     func setOpen(_ open: Bool) {
         wantsOpen = open
         reconcile()

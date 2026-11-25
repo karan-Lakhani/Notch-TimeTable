@@ -19,7 +19,8 @@ struct IslandGoalsList: View {
                 symbol: "target",
                 message: "No goals this week or month",
                 actionTitle: "Open Planner",
-                action: model.onOpenPlanner
+                action: model.onOpenPlanner,
+                isCompact: true
             )
         } else {
             ScrollView {

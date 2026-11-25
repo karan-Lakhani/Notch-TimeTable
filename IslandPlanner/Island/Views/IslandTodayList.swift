@@ -22,7 +22,8 @@ struct IslandTodayList: View {
                 symbol: "sun.max",
                 message: "Nothing for today",
                 actionTitle: "Open Planner",
-                action: model.onOpenPlanner
+                action: model.onOpenPlanner,
+                isCompact: true
             )
         } else {
             ScrollView {
