@@ -8,8 +8,3 @@ enum Spacing {
     static let l: CGFloat = 24
     static let xl: CGFloat = 32
 }
-
-enum CornerRadius {
-    static let chip: CGFloat = 6
-    static let card: CGFloat = 10
-}

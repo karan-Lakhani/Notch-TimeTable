@@ -42,8 +42,11 @@ struct RGBColor: Hashable, Sendable {
 
     /// `#RRGGBB`, the format models store.
     var hex: String {
-        func byte(_ channel: Double) -> Int { Int((channel * 255).rounded()) }
-        return String(format: "#%02X%02X%02X", byte(red), byte(green), byte(blue))
+        func byte(_ channel: Double) -> String {
+            let digits = String(Int((channel * 255).rounded()), radix: 16, uppercase: true)
+            return digits.count == 1 ? "0" + digits : digits
+        }
+        return "#" + byte(red) + byte(green) + byte(blue)
     }
 
     var relativeLuminance: Double {
@@ -85,24 +88,4 @@ struct RGBColor: Hashable, Sendable {
     var color: Color {
         Color(.sRGB, red: red, green: green, blue: blue)
     }
-}
-
-/// Default category colours (CLAUDE.md §5). Use these raw for fills, dots and bars;
-/// for text, go through `RGBColor.readable(on:)`.
-enum CategoryPalette: String, CaseIterable, Sendable {
-    case coursework = "#5E5CE6"
-    case jobHunt = "#30D158"
-    case linkedIn = "#0A84FF"
-    case clientWork = "#FF9F0A"
-    case health = "#FF375F"
-    case personal = "#BF5AF2"
-
-    var hex: String { rawValue }
-}
-
-enum Palette {
-    static let islandBackground = Color.black
-    static let islandPrimaryText = Color.white
-    static let islandSecondaryText = Color.white.opacity(0.7)
-    static let alert = Color.red
 }

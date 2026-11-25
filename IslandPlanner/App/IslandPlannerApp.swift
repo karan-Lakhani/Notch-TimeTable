@@ -1,10 +1,6 @@
 import SwiftData
 import SwiftUI
 
-enum WindowID {
-    static let planner = "planner"
-}
-
 @main
 struct IslandPlannerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate

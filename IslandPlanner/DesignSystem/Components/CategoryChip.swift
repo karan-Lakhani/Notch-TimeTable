@@ -1,12 +1,5 @@
 import SwiftUI
 
-extension Color {
-    /// The colour stored on a category or project, for fills, dots and bars.
-    init(storedHex hex: String) {
-        self = RGBColor(hex: hex)?.color ?? .secondary
-    }
-}
-
 /// A small tinted label whose text stays readable in Light and Dark.
 struct CategoryChip: View {
     let name: String
