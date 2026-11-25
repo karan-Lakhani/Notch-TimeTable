@@ -43,10 +43,10 @@ Done when: checking a task in the notch updates the Planner instantly.
 
 | # | Task | Owner | Status |
 |---|---|---|---|
-| 2.1 | Now / Next / time left / today's progress as pure functions + tests | data | doing |
-| 2.2 | Decide DynamicNotchKit limits (below) | owner | doing |
-| 2.3 | Share one AppState and store with the Island; start it at launch | lead | todo |
-| 2.4 | Island controller: compact, expanded on hover, panel on click, screen changes | island | blocked on 2.1-2.3 |
+| 2.1 | Now / Next / time left / today's progress as pure functions + tests | data | done (84 tests) |
+| 2.2 | Decide DynamicNotchKit limits (below) | owner | done |
+| 2.3 | Share one AppState and store with the Island; start it at launch | lead | doing (waiting on the controller's init from island) |
+| 2.4 | Island controller: compact, expanded on hover, panel on click, screen changes | island | doing |
 | 2.5 | Compact, Expanded and Panel views (Today / This Week / Goals), check-off | island | blocked on 2.4 |
 | 2.6 | QA on the notch + `/swiftui-pro` | review + lead | blocked on 2.5 |
 
@@ -66,13 +66,13 @@ Deadline alert and celebrate animation are Phase 5.
 - Overdue = past deadline, or no deadline and scheduled before today (to confirm).
 - Project progress counts each task and each milestone as one unit (to confirm).
 
-## Decisions needed before Phase 2 (from `island`, read from DynamicNotchKit 1.1.0 source, not run)
-- Non-notch fallback: the floating style has no compact state and is not a black capsule.
-  Recommended: stay `.expanded` there and draw our own compact capsule.
-- Category inner glow: no library hook. Only an approximate glow inside the content is possible without a fork.
-- Corner shape: quad curves with fixed compact radii, not a continuous corner radius.
-- Spring (0.38 / 0.78) may settle slightly past the 450 ms limit; measure it.
-- Hover-to-expand, click and click-outside dismiss are not provided; we build them ourselves.
+## Island decisions (Phase 2)
+- Notch screen only. No Island on screens without a notch; this overrides the floating-capsule fallback in CLAUDE.md §1.
+- Glow: approximate it inside the Island; use the library's corners. No fork of DynamicNotchKit.
+- Full-screen apps: the Island hides (library default).
+
+Library limits that still apply: hover-to-expand, click and click-outside dismiss are ours to build;
+the spring may settle slightly past 450 ms (measure it).
 
 ## Later phases (not started; each needs the owner's go-ahead)
 - Phase 3 — Timetable + Routines + Goals
