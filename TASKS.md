@@ -68,11 +68,13 @@ Done when: next week auto-fills from routines with no duplicates.
 | 3.8 | Link tasks to goals | planner | review (builds; not checked by hand) |
 | 3.9 | Island shows the new goal progress | island | review (145 tests pass; not seen on the notch) |
 | 3.10 | QA: build, test, migration of a copy of the real store, `/swiftui-pro` | review + lead | review (QA passed, findings fixed; awaiting the owner's check) |
+| 3.11 | Missed routine blocks leave Overdue and the other open lists + tests | data, island check | doing |
+| 3.12 | Typed goal progress saves as typed + tests | planner, data | doing |
 
-To confirm: a missed routine block turns Overdue the next day and stays, so daily routines pile up.
+Decided: a missed routine block leaves Overdue (it stays on its day in Week; counts as missed in Phase 4).
 Do not run a Phase 3 build on the real store and then go back to the Phase 2 app: the old app drops the
 record of generated blocks. Back up first and replace the /Applications copy.
-To confirm: typed goal progress plus ticked done tasks adds up (typed 3 + 2 done saves 5).
+Decided: a typed goal progress saves as typed, even when done tasks are linked in the same save.
 Known: Cmd-Z does not undo a drag or resize (it restores the last deleted item); pausing a routine removes
 its running block; routine blocks exist for this week and next only.
 Not in this phase unless the owner asks: drag-to-reorder in Today, category reordering.
