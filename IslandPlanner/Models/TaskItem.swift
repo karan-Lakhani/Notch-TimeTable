@@ -1,6 +1,8 @@
 import Foundation
 import SwiftData
 
+/// A field added here must also go into `TaskSnapshot`, and into
+/// `RoutineOccurrence.matches(_:routineCategoryID:)` if the user can edit it.
 @Model
 final class TaskItem {
     var id: UUID = UUID()

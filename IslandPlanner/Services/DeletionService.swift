@@ -78,6 +78,22 @@ enum DeletionService {
         )
     }
 
+    /// Also deletes the routine's upcoming blocks that are open and unchanged. Its other
+    /// blocks stay as ordinary tasks. `now` is for tests.
+    static func delete(
+        _ routine: RoutineBlock,
+        in context: ModelContext,
+        undoManager: UndoManager?,
+        now: Date? = nil,
+        onUndoFailure: @escaping UndoFailureHandler = DeletionService.presentUndoFailure
+    ) throws {
+        try perform(
+            routine, as: RoutineSnapshot.self, in: context,
+            undoManager: undoManager, onUndoFailure: onUndoFailure,
+            clock: { now ?? .now }
+        )
+    }
+
     static func presentUndoFailure(_ failure: UndoFailure) {
         // Deferred so the alert's modal run loop starts after the undo manager has finished.
         Task { @MainActor in
@@ -141,12 +157,11 @@ enum DeletionService {
         as _: Snapshot.Type,
         in context: ModelContext,
         undoManager: UndoManager?,
-        onUndoFailure: @escaping UndoFailureHandler
+        onUndoFailure: @escaping UndoFailureHandler,
+        clock: @escaping @MainActor () -> Date = { .now }
     ) throws {
         let snapshot = try transaction(in: context) {
-            let snapshot = Snapshot(model)
-            context.delete(model)
-            return snapshot
+            try Snapshot.delete(model, from: context, at: clock())
         }
 
         register(
@@ -165,7 +180,7 @@ enum DeletionService {
                 }
                 try perform(
                     restored, as: Snapshot.self, in: context,
-                    undoManager: undoManager, onUndoFailure: onUndoFailure
+                    undoManager: undoManager, onUndoFailure: onUndoFailure, clock: clock
                 )
             }
         }
