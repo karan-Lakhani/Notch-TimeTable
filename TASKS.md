@@ -79,7 +79,7 @@ Decided: a typed goal progress saves as typed, even when done tasks are linked i
 Known: Cmd-Z does not undo a drag or resize (it restores the last deleted item); pausing a routine removes
 its running block; routine blocks exist for this week and next only.
 Not in this phase unless the owner asks: drag-to-reorder in Today, category reordering.
-the owner runs the installed copy in /Applications on real data: tests and QA use in-memory stores only,
+The owner runs the installed copy in /Applications on real data: tests and QA use in-memory stores only,
 and the store is backed up before any new build opens it.
 
 ## Open items
