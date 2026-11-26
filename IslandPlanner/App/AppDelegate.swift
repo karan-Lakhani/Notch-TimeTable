@@ -18,11 +18,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let appState = AppState()
 
     private var islandController: IslandController?
+    private var routineScheduler: RoutineScheduler?
     private let logger = Logger(subsystem: "com.islandplanner", category: "app")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // The test host must not put anything on screen.
         guard !DataStore.isRunningUnitTests else { return }
+        let scheduler = RoutineScheduler(context: modelContainer.mainContext, appState: appState)
+        scheduler.start()
+        routineScheduler = scheduler
         let controller = IslandController(modelContainer: modelContainer, appState: appState)
         controller.start()
         islandController = controller

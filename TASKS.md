@@ -58,17 +58,20 @@ Done when: next week auto-fills from routines with no duplicates.
 
 | # | Task | Owner | Status |
 |---|---|---|---|
-| 3.1 | Idempotent week generation from routines + tests | data | doing |
-| 3.2 | Routine edit/deactivate/delete rules, delete with undo + tests | data | todo |
-| 3.3 | Week grid maths: layout, overlaps, snapping, move/resize + tests | data | todo |
-| 3.4 | Linked tasks count toward goal progress + tests | data | todo |
-| 3.5 | Run generation at launch, new day, wake, time zone change | lead | todo |
-| 3.6 | Routines screen | planner | todo |
-| 3.7 | Week grid: drag create/move/resize, right-click edit/duplicate/delete | planner | todo |
-| 3.8 | Link tasks to goals | planner | todo |
-| 3.9 | Island shows the new goal progress | island | todo |
+| 3.1 | Idempotent week generation from routines + tests | data | done (145 tests pass) |
+| 3.2 | Routine edit/deactivate/delete rules, delete with undo + tests | data | done |
+| 3.3 | Week grid maths: layout, overlaps, snapping, move/resize + tests | data | done |
+| 3.4 | Linked tasks count toward goal progress + tests | data | done |
+| 3.5 | Run generation at launch, new day, wake, time zone change | lead | review (built; not seen running) |
+| 3.6 | Routines screen | planner | doing |
+| 3.7 | Week grid: drag create/move/resize, right-click edit/duplicate/delete | planner | doing |
+| 3.8 | Link tasks to goals | planner | doing |
+| 3.9 | Island shows the new goal progress | island | doing |
 | 3.10 | QA: build, test, migration of a copy of the real store, `/swiftui-pro` | review + lead | todo |
 
+To confirm: a missed routine block turns Overdue the next day and stays, so daily routines pile up.
+Do not run a Phase 3 build on the real store and then go back to the Phase 2 app: the old app drops the
+record of generated blocks. Back up first and replace the /Applications copy.
 Not in this phase unless the owner asks: drag-to-reorder in Today, category reordering.
 the owner runs the installed copy in /Applications on real data: tests and QA use in-memory stores only,
 and the store is backed up before any new build opens it.

@@ -11,6 +11,9 @@ final class AppState {
     /// Set by `App/` once SwiftUI can open windows; the Island's hosting panel cannot.
     @ObservationIgnored var openPlannerHandler: (() -> Void)?
 
+    /// Set by `App/` to regenerate routine blocks once `calendar` has changed.
+    @ObservationIgnored var calendarDidChangeHandler: (() -> Void)?
+
     /// - Parameter firstWeekday: 1 is Sunday, 2 is Monday. Settings will make this editable.
     init(firstWeekday: Int = 2) {
         calendar = Self.systemCalendar(firstWeekday: firstWeekday)
@@ -23,6 +26,7 @@ final class AppState {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.calendar = Self.systemCalendar(firstWeekday: self.calendar.firstWeekday)
+                self.calendarDidChangeHandler?()
             }
         }
     }
