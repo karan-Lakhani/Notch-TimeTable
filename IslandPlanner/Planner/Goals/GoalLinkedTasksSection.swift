@@ -18,6 +18,17 @@ struct GoalLinkedTasksSection: View {
         return candidates.filter { $0.title.localizedStandardContains(wanted) }
     }
 
+    /// What saving will do to the progress number.
+    private var progressNote: String {
+        if draft.isProgressEdited {
+            "Progress saves as you typed it. Tasks completed later add to it."
+        } else if !draft.addedTaskIDs.isEmpty || !draft.removedTaskIDs.isEmpty {
+            "Done tasks you tick or untick change the progress when you save."
+        } else {
+            "Completed linked tasks count towards progress."
+        }
+    }
+
     var body: some View {
         Section("Linked tasks") {
             if candidates.isEmpty {
@@ -53,9 +64,12 @@ struct GoalLinkedTasksSection: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(height: PlannerLayout.linkedTaskListHeight)
-        Text("^[\(draft.linkedTaskIDs.count) task](inflect: true) linked. Completed ones count towards progress.")
-            .font(Typography.caption)
-            .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            Text("^[\(draft.linkedTaskIDs.count) task](inflect: true) linked.")
+            Text(progressNote)
+        }
+        .font(Typography.caption)
+        .foregroundStyle(.secondary)
     }
 
     private func rebuild() {

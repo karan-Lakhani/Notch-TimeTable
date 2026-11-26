@@ -24,6 +24,10 @@ enum RoutineService {
             let tasksByID = Dictionary(tasks.map { ($0.id, $0) }) { first, _ in first }
 
             let categoryIDs = try existingCategoryIDs(in: context)
+            // Fills in the mark for blocks made before it existed, while a record or the
+            // routine still says where they came from.
+            markAsGenerated(tasks)
+            markAsGenerated(routines.flatMap(\.generatedTasks))
 
             var result = RoutineRefresh()
             var materialised: Set<OccurrenceKey> = []
@@ -91,12 +95,19 @@ enum RoutineService {
                     context.insert(task)
                     task.category = routine.category
                     task.sourceRoutine = routine
+                    task.wasGeneratedByRoutine = true
                     context.insert(RoutineOccurrence(block, taskID: task.id))
                     materialised.insert(block.key)
                     result.added += 1
                 }
             }
             return result
+        }
+    }
+
+    static func markAsGenerated(_ tasks: [TaskItem]) {
+        for task in tasks where !task.wasGeneratedByRoutine {
+            task.wasGeneratedByRoutine = true
         }
     }
 

@@ -33,6 +33,8 @@ struct RoutineSnapshot: ModelSnapshot {
         from context: ModelContext,
         at now: Date
     ) throws -> RoutineSnapshot {
+        // Deleting clears `sourceRoutine`, so the blocks that stay must remember by themselves.
+        RoutineService.markAsGenerated(routine.generatedTasks)
         let blocks = try RoutineService.replaceableTasks(of: routine, in: context, at: now)
         var snapshot = RoutineSnapshot(routine)
         snapshot.removedBlocks = blocks.map(TaskSnapshot.init)

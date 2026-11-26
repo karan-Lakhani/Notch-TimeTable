@@ -1,7 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// All tasks, grouped as overdue, today, other open and done.
+/// Tasks grouped as overdue, today, other open and done. Missed routine blocks are left
+/// out; they stay on the week grid.
 struct TodayView: View {
     @Query(sort: \TaskItem.createdAt) private var tasks: [TaskItem]
     @Environment(AppState.self) private var appState
@@ -30,7 +31,7 @@ struct TodayView: View {
             } else {
                 // Redraws each minute so tasks move to Overdue while the window is open.
                 TimelineView(.everyMinute) { timeline in
-                    list(appState.scheduleEngine.buckets(for: tasks, now: timeline.date))
+                    content(appState.scheduleEngine.buckets(for: tasks, now: timeline.date))
                 }
             }
         }
@@ -42,7 +43,22 @@ struct TodayView: View {
         .sheet(item: $editor, content: TaskEditorSheet.init)
     }
 
-    private func list(_ buckets: TaskBuckets) -> some View {
+    @ViewBuilder
+    private func content(_ buckets: TaskBuckets) -> some View {
+        let shown = buckets.overdue + buckets.today + buckets.otherOpen + buckets.done
+        if shown.isEmpty {
+            EmptyStateView(
+                symbol: PlannerSection.today.symbol,
+                message: "Nothing to do.",
+                actionTitle: "New Task",
+                action: add
+            )
+        } else {
+            list(buckets, shown: shown)
+        }
+    }
+
+    private func list(_ buckets: TaskBuckets, shown: [TaskItem]) -> some View {
         List(selection: $selection) {
             section("Overdue", buckets.overdue, isOverdue: true)
             section("Today", buckets.today)
@@ -61,7 +77,8 @@ struct TodayView: View {
             }
         }
         .onDeleteCommand {
-            if let selection {
+            // A selected block can turn into a missed one and leave the list.
+            if let selection, shown.contains(where: { $0.id == selection }) {
                 delete(selection)
             }
         }

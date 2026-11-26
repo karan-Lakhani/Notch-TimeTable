@@ -14,6 +14,7 @@ struct TaskSnapshot: ModelSnapshot {
     let categoryID: UUID?
     let projectID: UUID?
     let routineID: UUID?
+    let wasGeneratedByRoutine: Bool
     let goalIDs: Set<UUID>
 
     init(_ task: TaskItem) {
@@ -27,6 +28,7 @@ struct TaskSnapshot: ModelSnapshot {
         categoryID = task.category?.id
         projectID = task.project?.id
         routineID = task.sourceRoutine?.id
+        wasGeneratedByRoutine = task.wasGeneratedByRoutine
         goalIDs = Set(task.goals.map(\.id))
     }
 
@@ -39,6 +41,7 @@ struct TaskSnapshot: ModelSnapshot {
         task.category = try context.model(Category.self, id: categoryID)
         task.project = try context.model(Project.self, id: projectID)
         task.sourceRoutine = try context.model(RoutineBlock.self, id: routineID)
+        task.wasGeneratedByRoutine = wasGeneratedByRoutine
         task.goals = try context.models(Goal.self, ids: goalIDs)
     }
 }

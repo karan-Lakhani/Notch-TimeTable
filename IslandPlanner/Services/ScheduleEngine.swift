@@ -12,6 +12,8 @@ struct ScheduleEngine: Sendable {
         for task in tasks {
             if task.isDone {
                 buckets.done.append(task)
+            } else if isMissed(task, today: day) {
+                buckets.missed.append(task)
             } else if isOverdue(task, now: now, today: day) {
                 buckets.overdue.append(task)
             } else if isForDay(task, day: day) {
@@ -32,11 +34,21 @@ struct ScheduleEngine: Sendable {
             ($0.scheduledStart ?? $0.deadline ?? last, $0.createdAt)
                 < ($1.scheduledStart ?? $1.deadline ?? last, $1.createdAt)
         }
+        buckets.missed.sort {
+            ($0.scheduledStart ?? last, $0.createdAt) < ($1.scheduledStart ?? last, $1.createdAt)
+        }
         buckets.done.sort {
             ($0.completedAt ?? .distantPast, $0.createdAt)
                 > ($1.completedAt ?? .distantPast, $1.createdAt)
         }
         return buckets
+    }
+
+    /// A routine block left undone whose time was entirely before today. It is not overdue,
+    /// because the routine will come round again. One the user gave a deadline follows the
+    /// deadline instead.
+    func isMissed(_ task: TaskItem, at now: Date) -> Bool {
+        isMissed(task, today: interval(of: .day, containing: now))
     }
 
     /// Midnight starting the week or month that contains `date`.
@@ -84,6 +96,16 @@ struct ScheduleEngine: Sendable {
 
     private func isOverdue(_ task: TaskItem, now: Date, today: DateInterval) -> Bool {
         if let deadline = task.deadline { return deadline < now }
+        return isEarlierDay(task, than: today)
+    }
+
+    private func isMissed(_ task: TaskItem, today: DateInterval) -> Bool {
+        !task.isDone && task.deadline == nil && task.isRoutineBlock
+            && isEarlierDay(task, than: today)
+    }
+
+    /// Scheduled, and over before `today` began.
+    private func isEarlierDay(_ task: TaskItem, than today: DateInterval) -> Bool {
         guard let range = scheduledRange(task) else { return false }
         return range.start < today.start && range.end <= today.start
     }

@@ -49,7 +49,7 @@ struct WeekPiece: Identifiable, Equatable {
                     categoryName: block.task.category?.name,
                     colorHex: block.task.category?.colorHex,
                     isDone: block.task.isDone,
-                    isFromRoutine: block.task.sourceRoutine != nil,
+                    isFromRoutine: block.task.isRoutineBlock,
                     span: span,
                     hasEnd: block.hasEnd,
                     continuesBefore: block.continuesBefore,

@@ -10,6 +10,7 @@ struct LinkCandidate: Identifiable, Equatable {
     let title: String
     let date: Date?
     let isDone: Bool
+    let isMissed: Bool
 
     /// History older than this is left out: the start of the goal's period, and never less
     /// than `recentDays` ago.
@@ -23,7 +24,8 @@ struct LinkCandidate: Identifiable, Equatable {
         return min(engine.periodStart(for: period, containing: anchor), recent)
     }
 
-    /// `linked` tasks first, whatever their age, then overdue, today, other open and done.
+    /// `linked` tasks first, whatever their age, then overdue, today, other open, missed and
+    /// done.
     /// Left out: tasks done before `cutoff`, and open blocks with no deadline that ended
     /// before it.
     static func candidates(
@@ -42,7 +44,9 @@ struct LinkCandidate: Identifiable, Equatable {
             return true
         }
         let buckets = engine.buckets(for: offered, now: now)
-        let ordered = buckets.overdue + buckets.today + buckets.otherOpen + buckets.done
+        let open = buckets.overdue + buckets.today + buckets.otherOpen
+        let ordered = open + buckets.missed + buckets.done
+        let missed = Set(buckets.missed.map(\.id))
         let first = ordered.filter { linked.contains($0.id) }
         let rest = ordered.filter { !linked.contains($0.id) }
         return (first + rest).map { task in
@@ -50,7 +54,8 @@ struct LinkCandidate: Identifiable, Equatable {
                 id: task.id,
                 title: task.title,
                 date: task.scheduledStart ?? task.deadline,
-                isDone: task.isDone
+                isDone: task.isDone,
+                isMissed: missed.contains(task.id)
             )
         }
     }

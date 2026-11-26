@@ -154,18 +154,72 @@ struct GoalDraftApplyTests {
         #expect(try store.savedLinks() == ["linked open", "spare done"])
     }
 
-    /// The typed number is measured against the links on screen when the sheet opened; the
-    /// link changes then apply on top.
-    @Test func aTypedNumberIsSetBeforeTheLinksChange() throws {
+    /// Done tasks ticked or unticked in the same save do not move a number the user typed.
+    /// The field opens showing 3, so every value here is an edit.
+    @Test(arguments: [0, 1, 2, 4, 7, 10])
+    func aTypedNumberSavesAsTypedWhateverTheLinksDo(typed: Int) throws {
+        for unticking in [false, true] {
+            let store = try GoalStore()
+            var draft = store.draft()
+            draft.progressText = String(typed)
+            draft[isLinked: store.spareDone.id] = true
+            draft[isLinked: store.linkedDone.id] = !unticking
+
+            try store.save(draft)
+
+            #expect(store.goal.progress == typed, "unticking: \(unticking)")
+            let reader = ModelContext(store.container)
+            let saved = try reader.fetch(FetchDescriptor<Goal>()).map(\.progress)
+            #expect(saved == [typed])
+            withExtendedLifetime(reader) {}
+        }
+    }
+
+    @Test func typedThreeWithTwoDoneTasksTickedIsThree() throws {
+        let store = try GoalStore(manual: 0)
+        store.goal.linkedTasks = []
+        try store.context.save()
+        var draft = store.draft()
+        draft.progressText = "3"
+        draft[isLinked: store.linkedDone.id] = true
+        draft[isLinked: store.spareDone.id] = true
+
+        try store.save(draft)
+        #expect(store.goal.progress == 3)
+
+        // The ticked tasks are among the three.
+        store.spareDone.setDone(false)
+        #expect(store.goal.progress == 2)
+        store.spareDone.setDone(true)
+        #expect(store.goal.progress == 3)
+    }
+
+    @Test func aNumberTypedBelowTheCompletedCountDoesNotHoldBackLaterWork() throws {
         let store = try GoalStore()
         var draft = store.draft()
-        draft.progressText = "5"
+        draft.progressText = "1"
+        draft[isLinked: store.spareDone.id] = true
+        draft[isLinked: store.spareOpen.id] = true
+        try store.save(draft)
+        #expect(store.goal.progress == 1)
+
+        store.spareOpen.setDone(true)
+        #expect(store.goal.progress == 2)
+    }
+
+    @Test(arguments: [false, true])
+    func anUntouchedNumberStillGainsNewlyTickedDoneTasks(retypedTheSameNumber: Bool) throws {
+        let store = try GoalStore()
+        var draft = store.draft()
+        if retypedTheSameNumber {
+            draft.progressText = "3"
+        }
         draft[isLinked: store.spareDone.id] = true
 
         try store.save(draft)
 
-        #expect(store.goal.progress == 6)
-        #expect(store.goal.manualProgress == 4)
+        #expect(store.goal.progress == 4)
+        #expect(store.goal.manualProgress == 2)
     }
 
     @Test func aTaskAlreadyLinkedElsewhereIsNotAddedTwice() throws {
@@ -210,7 +264,7 @@ struct GoalDraftApplyTests {
 
         #expect(goal.title == "New")
         #expect(goal.target == 5)
-        #expect(goal.progress == 3)
+        #expect(goal.progress == 2)
         #expect(goal.linkedTasks.map(\.id) == [store.spareDone.id])
     }
 }

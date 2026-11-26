@@ -68,8 +68,8 @@ Done when: next week auto-fills from routines with no duplicates.
 | 3.8 | Link tasks to goals | planner | review (builds; not checked by hand) |
 | 3.9 | Island shows the new goal progress | island | review (145 tests pass; not seen on the notch) |
 | 3.10 | QA: build, test, migration of a copy of the real store, `/swiftui-pro` | review + lead | review (QA passed, findings fixed; awaiting the owner's check) |
-| 3.11 | Missed routine blocks leave Overdue and the other open lists + tests | data, island check | doing |
-| 3.12 | Typed goal progress saves as typed + tests | planner, data | doing |
+| 3.11 | Missed routine blocks leave Overdue and the other open lists + tests | data, island check | done (224 tests pass) |
+| 3.12 | Typed goal progress saves as typed + tests | planner, data | done (224 tests pass) |
 
 Decided: a missed routine block leaves Overdue (it stays on its day in Week; counts as missed in Phase 4).
 Do not run a Phase 3 build on the real store and then go back to the Phase 2 app: the old app drops the

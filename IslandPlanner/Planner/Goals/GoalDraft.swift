@@ -81,15 +81,12 @@ struct GoalDraft {
     }
 
     /// Writes the title, numbers and links; the caller resolves `categoryID` and passes the
-    /// tasks for `addedTaskIDs`. A typed progress is set before the links change, so it is
-    /// measured against the links the user was looking at.
+    /// tasks for `addedTaskIDs`. A typed progress is set after the links change, so it saves
+    /// as typed; an untouched number still gains the completions of newly linked tasks.
     func apply(to goal: Goal, adding tasks: [TaskItem]) {
         goal.title = trimmedTitle
         if let target {
             goal.setTarget(target)
-        }
-        if isProgressEdited, let progress {
-            goal.setProgress(progress)
         }
         let removed = removedTaskIDs
         if !removed.isEmpty {
@@ -99,6 +96,9 @@ struct GoalDraft {
         let added = tasks.filter { !linked.contains($0.id) }
         if !added.isEmpty {
             goal.linkedTasks.append(contentsOf: added)
+        }
+        if isProgressEdited, let progress {
+            goal.setProgress(progress)
         }
     }
 }

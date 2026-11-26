@@ -53,6 +53,8 @@ struct ProjectDetailView: View {
             }
             section("Overdue", buckets.overdue, isOverdue: true)
             section("Open", buckets.today + buckets.otherOpen)
+            // Counted in the progress above, so they are listed.
+            section("Missed", buckets.missed)
             section("Done", buckets.done)
         }
         .contextMenu(forSelectionType: UUID.self) { ids in

@@ -16,6 +16,9 @@ final class TaskItem {
     private(set) var isDone: Bool = false
     private(set) var completedAt: Date?
     var sourceRoutine: RoutineBlock?
+    /// Stays true after the routine is deleted, which clears `sourceRoutine`. Set by the
+    /// code that generates and deletes routines, never by hand.
+    var wasGeneratedByRoutine: Bool = false
     var createdAt: Date = Date.now
 
     /// The inverse of `Goal.linkedTasks`.
@@ -45,6 +48,12 @@ final class TaskItem {
         self.category = category
         self.project = project
         self.sourceRoutine = sourceRoutine
+        self.wasGeneratedByRoutine = sourceRoutine != nil
+    }
+
+    /// Made by a routine, whether or not that routine still exists. False for copies.
+    var isRoutineBlock: Bool {
+        wasGeneratedByRoutine || sourceRoutine != nil
     }
 
     /// Completing an already completed task keeps the original time, so it does not

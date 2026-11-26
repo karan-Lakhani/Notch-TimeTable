@@ -18,6 +18,11 @@ struct GoalLinkedTaskLabel: View {
                     .font(Typography.caption)
                     .foregroundStyle(.secondary)
             }
+            if candidate.isMissed {
+                Label("Missed", systemImage: "clock.badge.exclamationmark")
+                    .font(Typography.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 }

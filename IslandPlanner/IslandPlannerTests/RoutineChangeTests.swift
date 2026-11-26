@@ -92,8 +92,10 @@ struct RoutineChangeTests {
         try store.refresh()
 
         #expect(try store.task(on: 26) == nil)
-        #expect(store.engine.buckets(for: try store.tasks(), now: RoutineTestStore.now)
-            .overdue.map(\.scheduledStart) == [localTime(25, 18)])
+        // Wednesday's unfinished block is missed, not overdue.
+        let buckets = store.engine.buckets(for: try store.tasks(), now: RoutineTestStore.now)
+        #expect(buckets.overdue.isEmpty)
+        #expect(buckets.missed.map(\.scheduledStart) == [localTime(25, 18)])
 
         routine.startMinutes = 18 * 60
         routine.endMinutes = 19 * 60
