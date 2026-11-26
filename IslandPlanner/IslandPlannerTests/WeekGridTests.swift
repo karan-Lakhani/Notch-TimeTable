@@ -208,4 +208,73 @@ struct WeekGridDragTests {
                 == span(at(23, 45), at(1, day: 27))
         )
     }
+
+    @Test func resizingABlockShorterThanTheMinimumNeverGrowsItAgainstTheDrag() {
+        let short = span(at(9), at(9, 5))
+        #expect(engine.resizedSpan(short, edge: .start, byMinutes: 15) == short)
+        #expect(engine.resizedSpan(short, edge: .end, byMinutes: -15) == short)
+        // Dragging outwards still grows it.
+        #expect(
+            engine.resizedSpan(short, edge: .start, byMinutes: -15) == span(at(8, 45), at(9, 5))
+        )
+        #expect(engine.resizedSpan(short, edge: .end, byMinutes: 15) == span(at(9), at(9, 15)))
+    }
+
+    @Test func aLateMidnightCrosserNeverMovesEarlierOnALaterDrag() {
+        let late = span(at(23, 50), at(0, 30, day: 27))
+        #expect(engine.movedSpan(late, byDays: 0, minutes: 15) == late)
+        #expect(engine.movedSpan(late, byDays: 0, minutes: 500) == late)
+        #expect(engine.resizedSpan(late, edge: .start, byMinutes: 15) == late)
+        #expect(
+            engine.movedSpan(late, byDays: 0, minutes: -15)
+                == span(at(23, 30), at(0, 10, day: 27))
+        )
+    }
+
+    @Test func movingALateMidnightCrosserToAnotherDayKeepsItsTime() {
+        let late = span(at(23, 50), at(0, 30, day: 27))
+        let tomorrow = span(at(23, 50, day: 27), at(0, 30, day: 28))
+        #expect(engine.movedSpan(late, byDays: 1, minutes: 0) == tomorrow)
+        #expect(engine.movedSpan(late, byDays: 1, minutes: 30) == tomorrow)
+    }
+
+    /// Every kind of awkward span against drags both ways.
+    @Test func nothingEverMovesAgainstTheDrag() {
+        let spans = [
+            span(at(0), at(0, 5)), span(at(9), at(9, 5)), span(at(9, 7), at(9, 12)),
+            span(at(9, 10), at(10, 40)), span(at(23, 40), at(23, 45)),
+            span(at(23, 55), at(0, day: 27)), span(at(22), at(0, day: 27)),
+            span(at(23), at(1, day: 27)), span(at(23, 50), at(0, 30, day: 27)),
+            span(at(23, 55), at(0, 5, day: 27)), span(at(23), at(0, 5, day: 27)),
+            span(at(0, day: 26), at(0, day: 28)),
+        ]
+        let drags: [Double] = [-2000, -500, -60, -16, -15, -8, 8, 15, 16, 60, 500, 2000]
+        func follows(_ change: TimeInterval, _ drag: Double) -> Bool {
+            drag > 0 ? change >= 0 : change <= 0
+        }
+        for original in spans {
+            for drag in drags {
+                let moved = engine.movedSpan(original, byDays: 0, minutes: drag)
+                #expect(
+                    follows(moved.start.timeIntervalSince(original.start), drag),
+                    "move \(original) by \(drag)"
+                )
+                #expect(moved.duration == original.duration)
+
+                let top = engine.resizedSpan(original, edge: .start, byMinutes: drag)
+                #expect(
+                    follows(top.start.timeIntervalSince(original.start), drag),
+                    "start of \(original) by \(drag)"
+                )
+                #expect(top.end == original.end)
+
+                let bottom = engine.resizedSpan(original, edge: .end, byMinutes: drag)
+                #expect(
+                    follows(bottom.end.timeIntervalSince(original.end), drag),
+                    "end of \(original) by \(drag)"
+                )
+                #expect(bottom.start == original.start)
+            }
+        }
+    }
 }

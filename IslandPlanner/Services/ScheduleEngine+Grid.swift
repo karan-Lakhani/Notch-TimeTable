@@ -87,7 +87,8 @@ extension ScheduleEngine {
     /// `span` dragged by whole days and by minutes, keeping its length. The new start snaps
     /// to a quarter hour unless the vertical drag is under half a step, which keeps the time.
     /// A block within one day stays within one day; one that already crossed midnight may
-    /// still cross it, but its start stays on the target day.
+    /// still cross it, but its start stays on the target day. The time of day never changes
+    /// against the drag, nor on a move to another day alone.
     func movedSpan(_ span: DateInterval, byDays days: Int, minutes: Double) -> DateInterval {
         let movesInTime = isStep(minutes)
         guard days != 0 || movesInTime else { return span }
@@ -97,16 +98,19 @@ extension ScheduleEngine {
         let original = minute(of: span.start, onDay: startDay)
         let wanted = movesInTime ? snappedMinute(Double(original) + minutes) : original
         let withinOneDay = span.end <= interval(of: .day, containing: span.start).end
-        let latest = withinOneDay
+        let room = withinOneDay
             ? Self.minutesPerDay - Int((span.duration / 60).rounded(.up))
             : Self.minutesPerDay - GridRules.minimumMinutes
-        let start = date(atMinute: min(max(wanted, 0), max(latest, 0)), of: day)
-        return DateInterval(start: start, duration: span.duration)
+        // A block already starting below that limit must not be pulled up to it.
+        let target = min(max(wanted, 0), max(room, original))
+        if days == 0, target == original { return span }
+        return DateInterval(start: date(atMinute: target, of: day), duration: span.duration)
     }
 
     /// `span` with one edge dragged by `minutes`. The edge snaps to a quarter hour, stays
     /// on the day it is on, and leaves at least `GridRules.minimumMinutes` where the day
-    /// has room. An end at midnight counts as the end of the day before.
+    /// has room. It never moves against the drag, so a block already shorter than that keeps
+    /// its length when dragged inwards. An end at midnight counts as the end of the day before.
     func resizedSpan(_ span: DateInterval, edge: GridEdge, byMinutes minutes: Double) -> DateInterval {
         guard isStep(minutes) else { return span }
         let minimum = seconds(GridRules.minimumMinutes)
@@ -117,14 +121,16 @@ extension ScheduleEngine {
             let moved = date(
                 atMinute: min(wanted, Self.minutesPerDay - GridRules.minimumMinutes), of: day
             )
-            let start = max(min(moved, span.end.addingTimeInterval(-minimum)), day)
+            let limited = max(min(moved, span.end.addingTimeInterval(-minimum)), day)
+            let start = held(limited, from: span.start, draggedBy: minutes)
             return DateInterval(start: start, end: span.end)
         case .end:
             let day = calendar.startOfDay(for: span.end.addingTimeInterval(-1))
             let wanted = snappedMinute(Double(minute(of: span.end, onDay: day)) + minutes)
             let moved = date(atMinute: wanted, of: day)
             let midnight = interval(of: .day, containing: day).end
-            let end = min(max(moved, span.start.addingTimeInterval(minimum)), midnight)
+            let limited = min(max(moved, span.start.addingTimeInterval(minimum)), midnight)
+            let end = held(limited, from: span.end, draggedBy: minutes)
             return DateInterval(start: span.start, end: end)
         }
     }
@@ -148,6 +154,11 @@ extension ScheduleEngine {
             continuesAfter: span.end > day.end,
             hasEnd: hasEnd
         )
+    }
+
+    /// `proposed`, unless the limits put it on the other side of `edge` from the drag.
+    private func held(_ proposed: Date, from edge: Date, draggedBy minutes: Double) -> Date {
+        minutes > 0 ? max(proposed, edge) : min(proposed, edge)
     }
 
     /// Whether a drag is far enough to move by at least one snap step.
