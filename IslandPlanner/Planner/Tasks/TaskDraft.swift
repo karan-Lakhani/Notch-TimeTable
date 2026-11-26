@@ -28,6 +28,15 @@ struct TaskDraft {
         self.projectID = projectID
     }
 
+    /// A new block on the week grid.
+    init(calendar: Calendar, scheduled span: DateInterval) {
+        self.init(calendar: calendar)
+        hasSchedule = true
+        // Setting the start moves the end, so the end is set second.
+        start = span.start
+        end = span.end
+    }
+
     init(_ task: TaskItem, calendar: Calendar) {
         let defaults = TaskDraft(calendar: calendar)
         let storedStart = task.scheduledStart ?? task.scheduledEnd

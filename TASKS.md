@@ -63,11 +63,11 @@ Done when: next week auto-fills from routines with no duplicates.
 | 3.3 | Week grid maths: layout, overlaps, snapping, move/resize + tests | data | done |
 | 3.4 | Linked tasks count toward goal progress + tests | data | done |
 | 3.5 | Run generation at launch, new day, wake, time zone change | lead | review (built; not seen running) |
-| 3.6 | Routines screen | planner | doing |
-| 3.7 | Week grid: drag create/move/resize, right-click edit/duplicate/delete | planner | doing |
-| 3.8 | Link tasks to goals | planner | doing |
+| 3.6 | Routines screen | planner | review (builds; not checked by hand) |
+| 3.7 | Week grid: drag create/move/resize, right-click edit/duplicate/delete | planner | review (builds; not checked by hand) |
+| 3.8 | Link tasks to goals | planner | review (builds; not checked by hand) |
 | 3.9 | Island shows the new goal progress | island | review (145 tests pass; not seen on the notch) |
-| 3.10 | QA: build, test, migration of a copy of the real store, `/swiftui-pro` | review + lead | todo |
+| 3.10 | QA: build, test, migration of a copy of the real store, `/swiftui-pro` | review + lead | doing |
 
 To confirm: a missed routine block turns Overdue the next day and stays, so daily routines pile up.
 Do not run a Phase 3 build on the real store and then go back to the Phase 2 app: the old app drops the
@@ -80,8 +80,8 @@ and the store is backed up before any new build opens it.
 - Open Planner must come to the front over another app; a second click must not open a second window.
 - Quit with the Planner open, relaunch: check the window is not restored.
 - XcodeBuildMCP is used through its CLI (`npx -y xcodebuildmcp@2.7.0`, telemetry off); no MCP server is registered.
-- Not built: linking tasks to goals (`Goal.linkedTasks` has no UI) and category reordering. Suggested: Phase 3.
-- Planner drafts have no unit tests.
+- Not built: category reordering.
+- Planner drafts and week logic have no unit tests (data adding them in 3.10).
 - QA: delete, undo and redo while the item is on screen, to catch crashes from views holding a deleted model.
 - Check by hand: quick-add a task, delete another row, press Cmd-Z (the field still has focus).
 - A real Cmd-Z keypress in the app is unverified (the responder-chain `undo:` path was probed and works).

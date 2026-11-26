@@ -9,6 +9,10 @@ struct GoalDraft {
     var targetText = "1"
     var progressText = "0"
     var categoryID: UUID?
+    var linkedTaskIDs: Set<UUID> = []
+    /// What the sheet opened with, so that only the user's own changes are written.
+    private(set) var originalProgressText = "0"
+    private(set) var originalTaskIDs: Set<UUID> = []
 
     init(period: GoalPeriod, anchor: Date) {
         self.period = period
@@ -21,7 +25,10 @@ struct GoalDraft {
         self.anchor = anchor
         targetText = String(goal.target)
         progressText = String(goal.progress)
+        originalProgressText = progressText
         categoryID = goal.category?.id
+        linkedTaskIDs = Set(goal.linkedTasks.map(\.id))
+        originalTaskIDs = linkedTaskIDs
     }
 
     var trimmedTitle: String {
@@ -43,7 +50,55 @@ struct GoalDraft {
         return value
     }
 
+    var isProgressEdited: Bool {
+        progressText != originalProgressText
+    }
+
+    /// A number the user did not type is not checked: lowering the target must not require
+    /// retyping it.
     var isValid: Bool {
-        !trimmedTitle.isEmpty && target != nil && progress != nil
+        !trimmedTitle.isEmpty && target != nil && (!isProgressEdited || progress != nil)
+    }
+
+    var addedTaskIDs: Set<UUID> {
+        linkedTaskIDs.subtracting(originalTaskIDs)
+    }
+
+    var removedTaskIDs: Set<UUID> {
+        originalTaskIDs.subtracting(linkedTaskIDs)
+    }
+
+    /// Lets a checkbox bind to one task's link.
+    subscript(isLinked taskID: UUID) -> Bool {
+        get { linkedTaskIDs.contains(taskID) }
+        set {
+            if newValue {
+                linkedTaskIDs.insert(taskID)
+            } else {
+                linkedTaskIDs.remove(taskID)
+            }
+        }
+    }
+
+    /// Writes the title, numbers and links; the caller resolves `categoryID` and passes the
+    /// tasks for `addedTaskIDs`. A typed progress is set before the links change, so it is
+    /// measured against the links the user was looking at.
+    func apply(to goal: Goal, adding tasks: [TaskItem]) {
+        goal.title = trimmedTitle
+        if let target {
+            goal.setTarget(target)
+        }
+        if isProgressEdited, let progress {
+            goal.setProgress(progress)
+        }
+        let removed = removedTaskIDs
+        if !removed.isEmpty {
+            goal.linkedTasks.removeAll { removed.contains($0.id) }
+        }
+        let linked = Set(goal.linkedTasks.map(\.id))
+        let added = tasks.filter { !linked.contains($0.id) }
+        if !added.isEmpty {
+            goal.linkedTasks.append(contentsOf: added)
+        }
     }
 }

@@ -37,7 +37,7 @@ struct GoalEditorSheet: View {
             Section {
                 TextField("Target", text: $draft.targetText)
                 TextField("Progress", text: $draft.progressText)
-                if draft.target == nil || draft.progress == nil {
+                if draft.target == nil || (draft.isProgressEdited && draft.progress == nil) {
                     Label(
                         "Use whole numbers: a target of 1 or more, progress up to the target.",
                         systemImage: "exclamationmark.circle"
@@ -46,12 +46,13 @@ struct GoalEditorSheet: View {
                     .foregroundStyle(.secondary)
                 }
             }
+            GoalLinkedTasksSection(draft: $draft)
         }
         .onAppear { isTitleFocused = true }
     }
 
     private func save() -> Bool {
-        guard let target = draft.target, let progress = draft.progress else { return false }
+        guard let target = draft.target else { return false }
         let periodStart = appState.scheduleEngine.periodStart(
             for: draft.period,
             containing: draft.anchor
@@ -80,9 +81,8 @@ struct GoalEditorSheet: View {
                 modelContext.insert(goal)
                 isPlaced = true
             }
-            goal.title = draft.trimmedTitle
-            goal.setTarget(target)
-            goal.setProgress(progress)
+            let added = try modelContext.models(TaskItem.self, ids: draft.addedTaskIDs)
+            draft.apply(to: goal, adding: added)
             goal.category = try modelContext.model(Category.self, id: draft.categoryID)
         }
         if saved, isPlaced {

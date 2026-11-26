@@ -41,6 +41,14 @@ struct GoalRow: View {
                     .tint(goal.category.map { Color(storedHex: $0.colorHex) })
                     .accessibilityLabel("\(goal.title) progress")
                     .accessibilityValue(progressText)
+                if !goal.linkedTasks.isEmpty {
+                    Label(
+                        "\(goal.completedLinkedTasks) of ^[\(goal.linkedTasks.count) linked task](inflect: true) done",
+                        systemImage: "link"
+                    )
+                    .font(Typography.caption)
+                    .foregroundStyle(.secondary)
+                }
             }
             Text("\(progress.completed)/\(progress.total)")
                 .font(Typography.body.monospacedDigit())
