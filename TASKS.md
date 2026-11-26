@@ -46,11 +46,32 @@ Done when: checking a task in the notch updates the Planner instantly.
 | 2.1 | Now / Next / time left / today's progress as pure functions + tests | data | done (84 tests) |
 | 2.2 | Decide DynamicNotchKit limits (below) | owner | done |
 | 2.3 | Share one AppState and store with the Island; start it at launch | lead | done |
-| 2.4 | Island controller: compact, expanded on hover, panel on click, screen changes | island | review (awaiting a manual check) |
-| 2.5 | Compact, Expanded and Panel views (Today / This Week / Goals), check-off | island | review (awaiting a manual check) |
-| 2.6 | QA on the notch + `/swiftui-pro` | review + lead | review (awaiting a manual check) |
+| 2.4 | Island controller: compact, expanded on hover, panel on click, screen changes | island | done (approved Phase 2) |
+| 2.5 | Compact, Expanded and Panel views (Today / This Week / Goals), check-off | island | done (approved Phase 2) |
+| 2.6 | QA on the notch + `/swiftui-pro` | review + lead | done (approved Phase 2) |
 
 Deadline alert and celebrate animation are Phase 5.
+
+## Phase 3 — Timetable + Routines + Goals
+Done when: next week auto-fills from routines with no duplicates.
+`data` ships first; `planner` and `island` build against it.
+
+| # | Task | Owner | Status |
+|---|---|---|---|
+| 3.1 | Idempotent week generation from routines + tests | data | doing |
+| 3.2 | Routine edit/deactivate/delete rules, delete with undo + tests | data | todo |
+| 3.3 | Week grid maths: layout, overlaps, snapping, move/resize + tests | data | todo |
+| 3.4 | Linked tasks count toward goal progress + tests | data | todo |
+| 3.5 | Run generation at launch, new day, wake, time zone change | lead | todo |
+| 3.6 | Routines screen | planner | todo |
+| 3.7 | Week grid: drag create/move/resize, right-click edit/duplicate/delete | planner | todo |
+| 3.8 | Link tasks to goals | planner | todo |
+| 3.9 | Island shows the new goal progress | island | todo |
+| 3.10 | QA: build, test, migration of a copy of the real store, `/swiftui-pro` | review + lead | todo |
+
+Not in this phase unless the owner asks: drag-to-reorder in Today, category reordering.
+the owner runs the installed copy in /Applications on real data: tests and QA use in-memory stores only,
+and the store is backed up before any new build opens it.
 
 ## Open items
 - Open Planner must come to the front over another app; a second click must not open a second window.
@@ -79,6 +100,5 @@ Hover open/close; pause then click; typing in another app after closing; Escape;
 full screen; lid closed or external display; sleep/wake; rollover when a block ends; VoiceOver.
 
 ## Later phases (not started; each needs the owner's go-ahead)
-- Phase 3 — Timetable + Routines + Goals
 - Phase 4 — Reviews + Notifications
 - Phase 5 — Polish
