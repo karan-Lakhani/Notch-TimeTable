@@ -14,26 +14,34 @@ struct WeekDayHeader: View {
                 .frame(width: PlannerLayout.weekGutterWidth, height: 0)
             ForEach(days, id: \.self) { day in
                 let isToday = calendar.isDate(day, inSameDayAs: now)
+                let spokenDay = day.formatted(.dateTime.weekday(.wide).day().month())
                 VStack(spacing: 0) {
-                    Text(day, format: .dateTime.weekday(.abbreviated))
-                        .font(Typography.caption)
-                        .foregroundStyle(.secondary)
-                    Text(day, format: .dateTime.day())
-                        .font(Typography.sectionTitle)
-                        .foregroundStyle(isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                    IconButton(
-                        title: "New block on \(day.formatted(.dateTime.weekday(.wide).day().month()))",
-                        symbol: "plus"
-                    ) {
+                    VStack(spacing: 0) {
+                        Text(day, format: .dateTime.weekday(.abbreviated))
+                            .font(Typography.caption)
+                            .foregroundStyle(.secondary)
+                        Text(day, format: .dateTime.day())
+                            .font(Typography.sectionTitle)
+                            .foregroundStyle(
+                                isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary)
+                            )
+                            .frame(minWidth: Spacing.l, minHeight: Spacing.l)
+                            // A ring, so today does not rest on colour alone.
+                            .overlay {
+                                if isToday {
+                                    Circle()
+                                        .strokeBorder(.tint, lineWidth: LineWidth.hairline)
+                                }
+                            }
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(isToday ? "\(spokenDay), today" : spokenDay)
+                    .accessibilityAddTraits(.isHeader)
+                    IconButton(title: "New block on \(spokenDay)", symbol: "plus") {
                         onAdd(day)
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(
-                    day.formatted(.dateTime.weekday(.wide).day().month())
-                        + (isToday ? ", today" : "")
-                )
             }
         }
         .padding(.vertical, Spacing.xxs)

@@ -107,6 +107,93 @@ struct GoalProgressTests {
         #expect(store.goal.progress == 1)
     }
 
+    /// A done task is linked, minus is pressed, and the task then leaves the goal.
+    @Test(arguments: [false, true])
+    func aStepDownDoesNotOutliveTheTaskItCancelled(byDeleting: Bool) throws {
+        let store = try Store()
+        store.goal.linkedTasks = []
+        store.first.setDone(true)
+        store.goal.linkedTasks = [store.first]
+        try store.context.save()
+        store.goal.setProgress(store.goal.progress - 1)
+        try store.context.save()
+
+        if byDeleting {
+            try DeletionService.delete(store.first, in: store.context, undoManager: store.undoManager)
+        } else {
+            store.goal.linkedTasks = []
+        }
+        store.goal.linkedTasks = [store.second]
+        store.second.setDone(true)
+        try store.context.save()
+
+        #expect(store.goal.progress == 1)
+        #expect(try store.savedProgress() == 1)
+    }
+
+    @Test func aStepDownDoesNotSwallowLaterCompletions() throws {
+        let store = try Store()
+        store.first.setDone(true)
+        store.goal.setProgress(0)
+        store.first.setDone(false)
+        store.second.setDone(true)
+        #expect(store.goal.progress == 1)
+        // The cancelled task stays cancelled.
+        store.first.setDone(true)
+        #expect(store.goal.progress == 1)
+    }
+
+    @Test func aStepDownHoldsWhileEnoughOfItsTasksRemain() throws {
+        let store = try Store()
+        store.first.setDone(true)
+        store.second.setDone(true)
+        store.goal.setProgress(1)
+        store.goal.linkedTasks = [store.second]
+        try store.context.save()
+        #expect(store.goal.progress == 0)
+        store.goal.linkedTasks = [store.first]
+        try store.context.save()
+        #expect(store.goal.progress == 0)
+    }
+
+    @Test(arguments: [0, 1, 2], ["first", "second"])
+    func deletingAndUndoingALinkedTaskReturnsTheSameNumber(shown: Int, title: String) throws {
+        let store = try Store(progress: 1)
+        store.first.setDone(true)
+        store.goal.setProgress(shown)
+        store.second.setDone(true)
+        try store.context.save()
+        let before = store.goal.progress
+        let task = title == "first" ? store.first : store.second
+
+        try DeletionService.delete(task, in: store.context, undoManager: store.undoManager)
+        let without = store.goal.progress
+        store.undoManager.undo()
+        #expect(store.goal.progress == before)
+        #expect(try store.savedProgress() == before)
+        store.undoManager.redo()
+        #expect(store.goal.progress == without)
+        store.undoManager.undo()
+        #expect(store.goal.progress == before)
+    }
+
+    @Test func aRestoredGoalKeepsWhatItsStepDownCancels() throws {
+        let store = try Store()
+        store.first.setDone(true)
+        store.goal.setProgress(0)
+        try store.context.save()
+
+        try DeletionService.delete(store.goal, in: store.context, undoManager: store.undoManager)
+        store.undoManager.undo()
+        let goal = try #require(try store.context.fetch(FetchDescriptor<Goal>()).first)
+        #expect(goal.progress == 0)
+        store.second.setDone(true)
+        #expect(goal.progress == 1)
+        store.first.setDone(false)
+        #expect(goal.progress == 1)
+        #expect(try ModelContext(store.container).fetch(FetchDescriptor<Goal>()).count == 1)
+    }
+
     @Test func linkingAndUnlinkingFollowTheTasksState() throws {
         let store = try Store(progress: 1)
         let done = TaskItem(title: "done earlier", completedAt: localTime(24))

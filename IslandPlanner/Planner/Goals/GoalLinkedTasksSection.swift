@@ -1,50 +1,78 @@
 import SwiftData
 import SwiftUI
 
-/// Checkboxes for the tasks that count towards a goal.
+/// Checkboxes for the tasks that count towards a goal: open and recent ones, and any
+/// already linked.
 struct GoalLinkedTasksSection: View {
     @Binding var draft: GoalDraft
 
     @State private var search = ""
+    /// Rebuilt when tasks come or go, not on each keystroke.
+    @State private var candidates: [LinkCandidate] = []
     @Query(sort: \TaskItem.createdAt) private var tasks: [TaskItem]
     @Environment(AppState.self) private var appState
 
-    /// Already linked tasks first, then overdue, today, other open and done. Ticking a box
-    /// does not move its row.
-    private var rows: [TaskItem] {
-        let buckets = appState.scheduleEngine.buckets(for: tasks, now: .now)
-        let ordered = buckets.overdue + buckets.today + buckets.otherOpen + buckets.done
-        let linked = ordered.filter { draft.originalTaskIDs.contains($0.id) }
-        let others = ordered.filter { !draft.originalTaskIDs.contains($0.id) }
+    private var matches: [LinkCandidate] {
         let wanted = search.trimmingCharacters(in: .whitespaces)
-        return (linked + others).filter {
-            wanted.isEmpty || $0.title.localizedStandardContains(wanted)
-        }
+        guard !wanted.isEmpty else { return candidates }
+        return candidates.filter { $0.title.localizedStandardContains(wanted) }
     }
 
     var body: some View {
         Section("Linked tasks") {
-            if tasks.isEmpty {
-                Label("No tasks to link yet.", systemImage: "checklist")
+            if candidates.isEmpty {
+                Label("No open or recent tasks to link.", systemImage: "checklist")
                     .foregroundStyle(.secondary)
             } else {
-                TextField("Search tasks", text: $search)
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: Spacing.xs) {
-                        ForEach(rows) { task in
-                            Toggle(isOn: $draft[isLinked: task.id]) {
-                                GoalLinkedTaskLabel(task: task)
-                            }
-                            .toggleStyle(.checkbox)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .frame(height: PlannerLayout.linkedTaskListHeight)
-                Text("^[\(draft.linkedTaskIDs.count) task](inflect: true) linked. Completed ones count towards progress.")
-                    .font(Typography.caption)
-                    .foregroundStyle(.secondary)
+                list
             }
         }
+        .onChange(of: tasks, initial: true) { rebuild() }
+        // The period decides how far back history goes.
+        .onChange(of: draft.period) { rebuild() }
+    }
+
+    @ViewBuilder
+    private var list: some View {
+        let matches = matches
+
+        TextField("Search tasks", text: $search)
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: Spacing.xs) {
+                ForEach(matches) { candidate in
+                    Toggle(isOn: $draft[isLinked: candidate.id]) {
+                        GoalLinkedTaskLabel(candidate: candidate)
+                    }
+                    .toggleStyle(.checkbox)
+                }
+                if matches.isEmpty {
+                    Text("No matching tasks.")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(height: PlannerLayout.linkedTaskListHeight)
+        Text("^[\(draft.linkedTaskIDs.count) task](inflect: true) linked. Completed ones count towards progress.")
+            .font(Typography.caption)
+            .foregroundStyle(.secondary)
+    }
+
+    private func rebuild() {
+        let engine = appState.scheduleEngine
+        let now = Date.now
+        candidates = LinkCandidate.candidates(
+            from: tasks,
+            // Ticked boxes stay listed too, if the period changes under them.
+            linked: draft.originalTaskIDs.union(draft.linkedTaskIDs),
+            cutoff: LinkCandidate.cutoff(
+                period: draft.period,
+                anchor: draft.anchor,
+                engine: engine,
+                now: now
+            ),
+            engine: engine,
+            now: now
+        )
     }
 }

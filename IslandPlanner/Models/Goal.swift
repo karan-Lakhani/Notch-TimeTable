@@ -11,9 +11,12 @@ final class Goal {
     var periodStart: Date = Date.now
     private(set) var target: Int = 1
     /// The part of `progress` set by hand. Completed linked tasks are added on top, so the
-    /// sum, and this number, may fall outside `0...target`.
+    /// sum may exceed `target`. Negative after stepping below the completed linked tasks.
     @Attribute(originalName: "progress")
     private(set) var manualProgress: Int = 0
+    /// The completed linked tasks a negative `manualProgress` was set against. It cancels
+    /// only these, so it cannot hold back tasks linked or completed afterwards.
+    private(set) var cancelledTaskIDs: [UUID] = []
     var createdAt: Date = Date.now
     var category: Category?
 
@@ -44,7 +47,7 @@ final class Goal {
     /// within `0...target`. Finishing, reopening, linking, unlinking or deleting a task needs
     /// no other bookkeeping.
     var progress: Int {
-        ProgressEngine.clampedProgress(manualProgress + completedLinkedTasks, target: target)
+        ProgressEngine.clampedProgress(handSetPart + completedLinkedTasks, target: target)
     }
 
     var completedLinkedTasks: Int {
@@ -57,6 +60,7 @@ final class Goal {
         let wanted = ProgressEngine.clampedProgress(value, target: target)
         guard wanted != progress else { return }
         manualProgress = wanted - completedLinkedTasks
+        cancelledTaskIDs = manualProgress < 0 ? linkedTasks.filter(\.isDone).map(\.id) : []
     }
 
     /// At least 1. Lowering the target also lowers a hand-set number that would exceed it.
@@ -66,7 +70,18 @@ final class Goal {
     }
 
     /// For rebuilding a deleted goal exactly. Everything else uses `setProgress(_:)`.
-    func restoreManualProgress(_ value: Int) {
+    func restoreManualProgress(_ value: Int, cancelledTaskIDs: [UUID]) {
         manualProgress = value
+        self.cancelledTaskIDs = cancelledTaskIDs
+    }
+
+    /// `manualProgress` as it applies now: a negative number takes away at most the tasks it
+    /// was set against that are still linked and done. Read, not stored, so that deleting
+    /// one and undoing returns the same number.
+    private var handSetPart: Int {
+        guard manualProgress < 0 else { return manualProgress }
+        let cancelled = Set(cancelledTaskIDs)
+        let stillCounting = linkedTasks.count { $0.isDone && cancelled.contains($0.id) }
+        return max(manualProgress, -stillCounting)
     }
 }

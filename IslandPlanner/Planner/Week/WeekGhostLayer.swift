@@ -38,7 +38,7 @@ struct WeekGhostLayer: View {
             .lineLimit(1)
             .padding(.horizontal, Spacing.xxs)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(.tint.opacity(0.25), in: shape)
-            .overlay { shape.strokeBorder(.tint) }
+            .background(.tint.opacity(Opacity.dragPreview), in: shape)
+            .overlay { shape.strokeBorder(.tint, lineWidth: LineWidth.hairline) }
     }
 }

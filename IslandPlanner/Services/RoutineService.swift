@@ -23,13 +23,15 @@ enum RoutineService {
             let tasks = try context.models(TaskItem.self, ids: Set(records.map(\.taskID)))
             let tasksByID = Dictionary(tasks.map { ($0.id, $0) }) { first, _ in first }
 
+            let categoryIDs = try existingCategoryIDs(in: context)
+
             var result = RoutineRefresh()
             var materialised: Set<OccurrenceKey> = []
             for record in records {
                 // A deleted routine or task leaves its record alone.
                 guard let routine = routinesByID[record.routineID],
                       let task = tasksByID[record.taskID],
-                      isReplaceable(task, record: record, routine: routine, now: now)
+                      isReplaceable(task, record: record, categoryIDs: categoryIDs, now: now)
                 else {
                     materialised.insert(record.key)
                     continue
@@ -44,13 +46,20 @@ enum RoutineService {
                     continue
                 }
                 materialised.insert(record.key)
+                let changesCategory = wanted.categoryID != task.category?.id
                 if wanted.title != record.title || wanted.start != record.start
-                    || wanted.end != record.end || wanted.categoryID != record.categoryID {
+                    || wanted.end != record.end || changesCategory {
+                    // Unless the block's category changes now, keep the one it was last
+                    // given, which may be deleted and waiting for an undo.
+                    let givenCategoryID = changesCategory ? wanted.categoryID : record.categoryID
                     task.title = wanted.title
                     task.scheduledStart = wanted.start
                     task.scheduledEnd = wanted.end
-                    task.category = routine.category
+                    if changesCategory {
+                        task.category = routine.category
+                    }
                     record.record(wanted)
+                    record.categoryID = givenCategoryID
                     result.updated += 1
                 }
             }
@@ -103,9 +112,10 @@ enum RoutineService {
         )
         let tasks = try context.models(TaskItem.self, ids: Set(records.map(\.taskID)))
         let tasksByID = Dictionary(tasks.map { ($0.id, $0) }) { first, _ in first }
+        let categoryIDs = try existingCategoryIDs(in: context)
         return records.compactMap { record in
             guard let task = tasksByID[record.taskID],
-                  isReplaceable(task, record: record, routine: routine, now: now)
+                  isReplaceable(task, record: record, categoryIDs: categoryIDs, now: now)
             else { return nil }
             return task
         }
@@ -114,11 +124,15 @@ enum RoutineService {
     private static func isReplaceable(
         _ task: TaskItem,
         record: RoutineOccurrence,
-        routine: RoutineBlock,
+        categoryIDs: Set<UUID>,
         now: Date
     ) -> Bool {
         !task.isDone
             && record.end > now
-            && record.matches(task, routineCategoryID: routine.category?.id)
+            && record.matches(task, existingCategoryIDs: categoryIDs)
+    }
+
+    private static func existingCategoryIDs(in context: ModelContext) throws -> Set<UUID> {
+        Set(try context.fetch(FetchDescriptor<Category>()).map(\.id))
     }
 }

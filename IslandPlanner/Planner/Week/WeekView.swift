@@ -98,6 +98,19 @@ struct WeekView: View {
         actions.place(finished.proposed, taskID: taskID, isResize: finished.kind.isResize)
     }
 
+    /// Follows a block stepped into the neighbouring week.
+    private func perform(_ step: WeekStep, taskID: UUID) {
+        let week = shownWeek(now: .now)
+        guard let task = tasks.first(where: { $0.id == taskID }),
+              let before = week.engine.gridSpan(for: task),
+              actions.perform(step, taskID: taskID) != nil,
+              !step.isResize,
+              let after = week.engine.gridSpan(for: task),
+              let followed = week.offset(following: after, from: before)
+        else { return }
+        offset = followed
+    }
+
     private func handle(_ piece: WeekPiece, _ event: WeekBlockEvent) {
         let id = piece.taskID
         switch event {
@@ -111,10 +124,7 @@ struct WeekView: View {
         case .delete:
             actions.delete(taskID: id)
         case .step(let step):
-            // Follow a block stepped into the neighbouring week.
-            if let start = actions.perform(step, taskID: id), !step.isResize {
-                offset = shownWeek(now: .now).offset(containing: start)
-            }
+            perform(step, taskID: id)
         }
     }
 }

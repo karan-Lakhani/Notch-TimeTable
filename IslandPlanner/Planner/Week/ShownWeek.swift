@@ -30,6 +30,17 @@ struct ShownWeek {
         return distance.weekOfYear ?? 0
     }
 
+    /// Where to follow a block stepped from `old` to `new`, or nil to stay: when its start
+    /// did not change, or when part of it is still on this week.
+    func offset(following new: DateInterval, from old: DateInterval) -> Int? {
+        let start = start
+        guard new.start != old.start,
+              let end = engine.calendar.date(byAdding: .day, value: 7, to: start),
+              new.start >= end || new.end <= start
+        else { return nil }
+        return offset(containing: new.start)
+    }
+
     /// The hour offered by a "new block" button: the next full hour today, otherwise 09:00.
     func defaultSpan(on day: Date) -> DateInterval {
         var minute = 9 * 60

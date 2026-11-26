@@ -144,6 +144,92 @@ struct RoutineChangeTests {
         #expect(try store.tasks().map(\.id) == [id])
     }
 
+    /// Blocks in "Health" from a daily routine, with the category deleted, refreshed while it
+    /// is gone and, if asked, restored.
+    private func storeAfterACategoryDelete(
+        editWhileGone: (RoutineBlock) -> Void = { _ in },
+        undo: Bool = true
+    ) throws -> (RoutineTestStore, RoutineBlock, [String]) {
+        let store = try RoutineTestStore()
+        let category = try store.category("Health")
+        let routine = try store.routine("Gym", on: Array(1...7), from: 18, to: 19, category: category)
+        try store.refresh()
+        let original = try store.savedState()
+
+        try DeletionService.delete(category, in: store.context, undoManager: store.undoManager)
+        try store.refresh()
+        editWhileGone(routine)
+        try store.refresh()
+        if undo { store.undoManager.undo() }
+        return (store, routine, original)
+    }
+
+    @Test func undoingACategoryDeleteAfterARefreshRestoresEverything() throws {
+        let (store, routine, original) = try storeAfterACategoryDelete()
+        #expect(try store.savedState() == original)
+        #expect(try store.refresh() == RoutineRefresh())
+        let count = try store.tasks().count
+
+        routine.startMinutes = 20 * 60
+        routine.endMinutes = 21 * 60
+        #expect(try store.refresh() == RoutineRefresh(updated: count))
+        routine.isActive = false
+        #expect(try store.refresh() == RoutineRefresh(removed: count))
+    }
+
+    @Test func blocksRenamedWhileTheirCategoryWasGoneAreStillTheRoutines() throws {
+        let (store, routine, _) = try storeAfterACategoryDelete(editWhileGone: { $0.title = "Run" })
+        #expect(try store.tasks().allSatisfy { $0.title == "Run" && $0.category?.name == "Health" })
+        #expect(try store.refresh() == RoutineRefresh())
+
+        routine.isActive = false
+        #expect(try store.refresh().removed == 11)
+        #expect(try store.tasks().isEmpty)
+    }
+
+    @Test func blocksAddedWhileTheCategoryWasGoneGetItBack() throws {
+        let (store, _, _) = try storeAfterACategoryDelete(undo: false)
+        let later = localTime(30, 6)
+        try store.refresh(at: later)
+
+        store.undoManager.undo()
+        try store.refresh(at: later)
+
+        #expect(try store.tasks().allSatisfy { $0.category?.name == "Health" })
+        #expect(try store.refresh(at: later) == RoutineRefresh())
+    }
+
+    @Test func aRoutineGivenANewCategoryAfterADeleteTakesItsBlocksWithIt() throws {
+        let (store, routine, _) = try storeAfterACategoryDelete(undo: false)
+        routine.category = try store.category("Personal")
+        let count = try store.tasks().count
+
+        #expect(try store.refresh() == RoutineRefresh(updated: count))
+        store.undoManager.undo()
+
+        #expect(try store.tasks().allSatisfy { $0.category?.name == "Personal" })
+        #expect(try store.refresh() == RoutineRefresh())
+    }
+
+    /// The routine adopting the category a block was moved to does not hand it back.
+    @Test func aBlockMovedToAnotherCategoryStaysTheUsers() throws {
+        let store = try RoutineTestStore()
+        let health = try store.category("Health")
+        let personal = try store.category("Personal")
+        let routine = try store.routine("Gym", on: [6], from: 7, to: 8, category: health)
+        try store.refresh()
+        let changed = try #require(try store.task(on: 27))
+        changed.category = personal
+        try store.context.save()
+
+        routine.category = personal
+        #expect(try store.refresh() == RoutineRefresh(updated: 1))
+        routine.isActive = false
+        #expect(try store.refresh() == RoutineRefresh(removed: 1))
+
+        #expect(try store.tasks().map(\.id) == [changed.id])
+    }
+
     @Test func deletingACategoryDoesNotCountAsChangingItsBlocks() throws {
         let store = try RoutineTestStore()
         let category = try store.category("Health")

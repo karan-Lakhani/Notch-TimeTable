@@ -10,6 +10,7 @@ struct GoalSnapshot: ModelSnapshot {
     let periodStart: Date
     let target: Int
     let manualProgress: Int
+    let cancelledTaskIDs: [UUID]
     let createdAt: Date
     let categoryID: UUID?
     let taskIDs: Set<UUID>
@@ -21,6 +22,7 @@ struct GoalSnapshot: ModelSnapshot {
         periodStart = goal.periodStart
         target = goal.target
         manualProgress = goal.manualProgress
+        cancelledTaskIDs = goal.cancelledTaskIDs
         createdAt = goal.createdAt
         categoryID = goal.category?.id
         taskIDs = Set(goal.linkedTasks.map(\.id))
@@ -32,7 +34,7 @@ struct GoalSnapshot: ModelSnapshot {
             target: target, createdAt: createdAt
         )
         context.insert(goal)
-        goal.restoreManualProgress(manualProgress)
+        goal.restoreManualProgress(manualProgress, cancelledTaskIDs: cancelledTaskIDs)
         goal.category = try context.model(Category.self, id: categoryID)
         goal.linkedTasks = try context.models(TaskItem.self, ids: taskIDs)
     }

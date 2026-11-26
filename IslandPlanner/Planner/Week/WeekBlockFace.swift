@@ -11,13 +11,18 @@ struct WeekBlockFace: View {
         piece.colorHex.map { Color(storedHex: $0) } ?? .secondary
     }
 
+    /// A done block fades its colours only: faded text would fall below 4.5:1.
+    private var strength: Double {
+        piece.isDone ? Opacity.doneBlock : 1
+    }
+
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: CornerRadius.chip)
 
         // Top-aligned, so a tall block's title is where the block begins.
         HStack(alignment: .top, spacing: Spacing.xxs) {
             Rectangle()
-                .fill(tint)
+                .fill(tint.opacity(strength))
                 .frame(width: Spacing.xxs)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: Spacing.xxs) {
@@ -31,10 +36,10 @@ struct WeekBlockFace: View {
                         .fontWeight(.semibold)
                         .strikethrough(piece.isDone)
                 }
-                // A second line only where the block is tall enough for it.
+                // A second line only where the block is tall enough for it. Primary, as
+                // secondary text on the tint is too faint to read.
                 if height >= Spacing.xl {
                     Text(timeText)
-                        .foregroundStyle(.secondary)
                 }
             }
             .font(Typography.caption)
@@ -45,12 +50,18 @@ struct WeekBlockFace: View {
         .background {
             // Opaque underneath so grid lines do not show through the tint.
             shape.fill(.background)
-            shape.fill(tint.opacity(isHighlighted ? 0.34 : 0.2))
+            shape.fill(
+                tint.opacity(
+                    (isHighlighted ? Opacity.blockFillHighlighted : Opacity.blockFill) * strength
+                )
+            )
         }
         .clipShape(shape)
         .overlay {
-            shape.strokeBorder(tint.opacity(isHighlighted ? 1 : 0.4))
+            shape.strokeBorder(
+                tint.opacity((isHighlighted ? 1 : Opacity.blockBorder) * strength),
+                lineWidth: LineWidth.hairline
+            )
         }
-        .opacity(piece.isDone ? 0.65 : 1)
     }
 }

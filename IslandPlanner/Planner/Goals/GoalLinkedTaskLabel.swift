@@ -2,18 +2,18 @@ import SwiftUI
 
 /// A task's title, with its date to tell repeated blocks apart.
 struct GoalLinkedTaskLabel: View {
-    let task: TaskItem
+    let candidate: LinkCandidate
 
     var body: some View {
         HStack(spacing: Spacing.xs) {
-            Text(task.title)
+            Text(candidate.title)
                 .lineLimit(1)
-            if let date = task.scheduledStart ?? task.deadline {
+            if let date = candidate.date {
                 Text(date.formatted(date: .abbreviated, time: .shortened))
                     .font(Typography.caption)
                     .foregroundStyle(.secondary)
             }
-            if task.isDone {
+            if candidate.isDone {
                 Label("Done", systemImage: "checkmark.circle.fill")
                     .font(Typography.caption)
                     .foregroundStyle(.secondary)

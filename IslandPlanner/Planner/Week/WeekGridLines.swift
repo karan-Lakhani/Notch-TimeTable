@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Hour lines, day separators, a tint on today and the current time.
+/// Hour lines, day separators, today's tinted and outlined column and the current time.
 struct WeekGridLines: View {
     let days: [Date]
     let now: Date
@@ -13,7 +13,7 @@ struct WeekGridLines: View {
         ZStack(alignment: .topLeading) {
             if let todayIndex {
                 Rectangle()
-                    .fill(.tint.opacity(0.06))
+                    .fill(.tint.opacity(Opacity.todayColumn))
                     .frame(width: geometry.columnWidth, height: geometry.height)
                     .offset(x: CGFloat(todayIndex) * geometry.columnWidth)
             }
@@ -30,11 +30,16 @@ struct WeekGridLines: View {
                     path.addLine(to: CGPoint(x: x, y: geometry.height))
                 }
             }
-            .stroke(.quaternary)
+            .stroke(.quaternary, lineWidth: LineWidth.hairline)
             if let todayIndex {
+                // Edges as well as the tint, so today does not rest on colour alone.
+                Rectangle()
+                    .strokeBorder(.secondary, lineWidth: LineWidth.hairline)
+                    .frame(width: geometry.columnWidth, height: geometry.height)
+                    .offset(x: CGFloat(todayIndex) * geometry.columnWidth)
                 Rectangle()
                     .fill(Palette.alert)
-                    .frame(width: geometry.columnWidth, height: 1)
+                    .frame(width: geometry.columnWidth, height: LineWidth.hairline)
                     .offset(
                         x: CGFloat(todayIndex) * geometry.columnWidth,
                         y: geometry.y(atMinute: engine.minute(of: now, onDay: days[todayIndex]))

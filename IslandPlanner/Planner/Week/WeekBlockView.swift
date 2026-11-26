@@ -44,7 +44,7 @@ struct WeekBlockView: View {
             timeText: timeText,
             isHighlighted: isHovering || isFocused
         )
-        .opacity(drag.draggedTaskID == piece.taskID ? 0.4 : 1)
+        .opacity(drag.draggedTaskID == piece.taskID ? Opacity.draggedBlock : 1)
         .contentShape(.rect)
         .onHover { isHovering = $0 }
         .animation(Motion.hover, value: isHovering)
