@@ -66,7 +66,7 @@ Done when: next week auto-fills from routines with no duplicates.
 | 3.6 | Routines screen | planner | doing |
 | 3.7 | Week grid: drag create/move/resize, right-click edit/duplicate/delete | planner | doing |
 | 3.8 | Link tasks to goals | planner | doing |
-| 3.9 | Island shows the new goal progress | island | doing |
+| 3.9 | Island shows the new goal progress | island | review (145 tests pass; not seen on the notch) |
 | 3.10 | QA: build, test, migration of a copy of the real store, `/swiftui-pro` | review + lead | todo |
 
 To confirm: a missed routine block turns Overdue the next day and stays, so daily routines pile up.

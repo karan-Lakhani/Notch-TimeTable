@@ -10,7 +10,7 @@ struct IslandWeekList: View {
 
     var body: some View {
         let engine = appState.scheduleEngine
-        let days = engine.week(of: tasks, containing: now).filter { !$0.tasks.isEmpty }
+        let days = engine.week(of: tasks.filter(\.isLive), containing: now).filter { !$0.tasks.isEmpty }
 
         if days.isEmpty {
             EmptyStateView(

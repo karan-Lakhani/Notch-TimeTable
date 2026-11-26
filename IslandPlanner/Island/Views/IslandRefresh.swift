@@ -14,7 +14,7 @@ struct IslandRefresh: ViewModifier {
     @Environment(IslandModel.self) private var model
 
     func body(content: Content) -> some View {
-        let next = appState.scheduleEngine.nextChange(in: tasks, after: now)
+        let next = appState.scheduleEngine.nextChange(in: tasks.filter(\.isLive), after: now)
         content.task(id: Key(next: next, refreshCount: model.refreshCount)) {
             do { try await Task.sleep(for: .seconds(next.timeIntervalSinceNow)) } catch { return }
             model.refresh()

@@ -35,6 +35,8 @@ final class IslandModel {
 
     /// Completes or reopens a task and saves at once, so the Planner updates immediately.
     func toggleDone(_ task: TaskItem) {
+        // A routine refresh can delete the block between the last redraw and the click.
+        guard task.isLive else { return }
         let wasDone = task.isDone
         let completedAt = task.completedAt
         task.setDone(!wasDone)

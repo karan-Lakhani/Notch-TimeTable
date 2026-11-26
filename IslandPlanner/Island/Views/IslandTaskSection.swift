@@ -7,9 +7,11 @@ struct IslandTaskSection: View {
     var showsDay = false
 
     var body: some View {
-        if !tasks.isEmpty {
+        // Filtered before ForEach, which reads each task's id.
+        let live = tasks.filter(\.isLive)
+        if !live.isEmpty {
             Section {
-                ForEach(tasks) { task in
+                ForEach(live) { task in
                     IslandTaskRow(task: task, showsDay: showsDay)
                 }
             } header: {

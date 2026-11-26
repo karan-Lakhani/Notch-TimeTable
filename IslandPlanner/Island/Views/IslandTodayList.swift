@@ -10,7 +10,7 @@ struct IslandTodayList: View {
 
     var body: some View {
         let engine = appState.scheduleEngine
-        let buckets = engine.buckets(for: tasks, now: now)
+        let buckets = engine.buckets(for: tasks.filter(\.isLive), now: now)
         let undated = buckets.otherOpen.filter {
             $0.scheduledStart == nil && $0.scheduledEnd == nil && $0.deadline == nil
         }

@@ -14,7 +14,7 @@ struct IslandAgendaLine<Detail: View>: View {
                 .font(Typography.caption)
                 .foregroundStyle(Palette.islandSecondaryText)
                 .frame(width: IslandLayout.captionWidth, alignment: .leading)
-            if let task {
+            if let task, task.isLive {
                 IslandCategoryDot(category: task.category, isFilled: isCurrent)
                 Text(task.title)
                     .font(isCurrent ? Typography.islandTitle : Typography.body)
