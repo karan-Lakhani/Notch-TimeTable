@@ -7,4 +7,5 @@ enum PlannerLayout {
     static let weekHourHeight: CGFloat = 48
     static let weekGutterWidth: CGFloat = 52
     static let linkedTaskListHeight: CGFloat = 150
+    static let dueRowExpandedHeight: CGFloat = 150
 }

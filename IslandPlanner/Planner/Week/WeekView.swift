@@ -1,7 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// The seven-day time grid. Blocks are tasks with a scheduled start.
+/// The seven-day time grid. Blocks are tasks with a scheduled start; deadlines without a
+/// block that day sit in the Due row above.
 struct WeekView: View {
     @Query(sort: \TaskItem.createdAt) private var tasks: [TaskItem]
     @Environment(AppState.self) private var appState
@@ -11,6 +12,7 @@ struct WeekView: View {
     @State private var offset = 0
     @State private var editor: EditorRoute<TaskDraft>?
     @State private var drag = WeekDragModel()
+    @State private var isDueExpanded = false
 
     private var actions: WeekActions {
         WeekActions(context: modelContext, engine: appState.scheduleEngine, undoManager: undoManager)
@@ -29,20 +31,33 @@ struct WeekView: View {
         .sheet(item: $editor, content: TaskEditorSheet.init)
         .onChange(of: offset) {
             drag.cancel()
+            isDueExpanded = false
         }
     }
 
     private func content(week: ShownWeek) -> some View {
         let days = week.days
         let pieces = WeekPiece.pieces(for: tasks, days: days, engine: week.engine)
+        let due = DueChip.columns(for: tasks, days: days, pieces: pieces, engine: week.engine)
+        let hasDeadlines = due.contains { !$0.isEmpty }
 
         return VStack(spacing: 0) {
             WeekHeaderBar(offset: $offset, label: week.label)
-            if pieces.isEmpty {
+            // A week with only deadlines is not empty.
+            if pieces.isEmpty && !hasDeadlines {
                 emptyBanner
             }
             WeekDayHeader(days: days, now: week.now) { day in
                 openNew(week.defaultSpan(on: day))
+            }
+            if hasDeadlines {
+                Divider()
+                WeekDueRow(
+                    days: days,
+                    columns: due,
+                    isExpanded: $isDueExpanded,
+                    onEvent: handle
+                )
             }
             Divider()
             WeekGrid(
@@ -52,7 +67,7 @@ struct WeekView: View {
                 engine: week.engine,
                 drag: drag,
                 onCreate: openNew,
-                onEvent: handle,
+                onEvent: { handle($0.taskID, $1) },
                 onDragEnded: finishDrag
             )
         }
@@ -111,8 +126,8 @@ struct WeekView: View {
         offset = followed
     }
 
-    private func handle(_ piece: WeekPiece, _ event: WeekBlockEvent) {
-        let id = piece.taskID
+    /// For blocks and due chips alike.
+    private func handle(_ id: UUID, _ event: WeekBlockEvent) {
         switch event {
         case .edit:
             guard let task = tasks.first(where: { $0.id == id }) else { return }

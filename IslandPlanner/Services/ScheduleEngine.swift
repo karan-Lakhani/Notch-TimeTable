@@ -51,6 +51,21 @@ struct ScheduleEngine: Sendable {
         isMissed(task, today: interval(of: .day, containing: now))
     }
 
+    /// Every task, done or not, whose deadline falls on the calendar day containing `day`,
+    /// from its midnight up to but not including the next. Earliest first.
+    func dueTasks(in tasks: [TaskItem], on day: Date) -> [TaskItem] {
+        let bounds = interval(of: .day, containing: day)
+        return tasks
+            .filter { task in
+                guard let deadline = task.deadline else { return false }
+                return deadline >= bounds.start && deadline < bounds.end
+            }
+            .sorted {
+                ($0.deadline ?? .distantFuture, $0.createdAt, $0.id.uuidString)
+                    < ($1.deadline ?? .distantFuture, $1.createdAt, $1.id.uuidString)
+            }
+    }
+
     /// Midnight starting the week or month that contains `date`.
     func periodStart(for period: GoalPeriod, containing date: Date) -> Date {
         interval(of: period == .week ? .weekOfYear : .month, containing: date).start
